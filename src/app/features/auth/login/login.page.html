@@ -1,0 +1,41 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>GeoNotas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-list>
+    <ion-item>
+      <ion-input
+        label="Correo"
+        labelPlacement="stacked"
+        type="email"
+        autocomplete="email"
+        [value]="email()"
+        (ionInput)="email.set($event.detail.value ?? '')"
+      />
+    </ion-item>
+    <ion-item>
+      <ion-input
+        label="Contraseña"
+        labelPlacement="stacked"
+        type="password"
+        autocomplete="current-password"
+        [value]="password()"
+        (ionInput)="password.set($event.detail.value ?? '')"
+      />
+    </ion-item>
+  </ion-list>
+
+  @if (message(); as text) {
+    <ion-text color="medium">
+      <p>{{ text }}</p>
+    </ion-text>
+  }
+
+  <ion-button expand="block" [disabled]="busy()" (click)="signIn()">Entrar</ion-button>
+  <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="signUp()">
+    Crear cuenta
+  </ion-button>
+</ion-content>

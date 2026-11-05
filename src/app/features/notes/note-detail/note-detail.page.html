@@ -1,0 +1,20 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/notes" />
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [routerLink]="['/notes', id(), 'edit']">Editar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (note(); as current) {
+    <app-note-card [note]="current" />
+  } @else {
+    <p>Nota no encontrada.</p>
+  }
+  <p>Marcador: foto, botón para abrir en mapas y recordatorio de la nota.</p>
+</ion-content>

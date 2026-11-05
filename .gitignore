@@ -1,0 +1,48 @@
+# Dependencias
+node_modules/
+
+# Salida de compilación y caché de Angular
+dist/
+out-tsc/
+.angular/
+coverage/
+tmp/
+
+# Configuración local y secretos
+.env
+.env.*
+!.env.example
+src/environments/environment*.ts
+
+# Capacitor Android
+android/app/build/
+android/build/
+android/.gradle/
+android/.idea/
+android/.kotlin/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+
+# Firmas
+*.jks
+*.keystore
+
+# Editores
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sublime-workspace
+
+# Logs
+npm-debug.log*
+yarn-error.log*
+
+# Sistema
+.DS_Store
+Thumbs.db

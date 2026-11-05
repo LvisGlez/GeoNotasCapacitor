@@ -1,0 +1,48 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Mis notas</ion-title>
+    <ion-buttons slot="end">
+      <ion-button
+        aria-label="Sincronizar"
+        [disabled]="!store.isOnline() || store.syncing()"
+        (click)="store.sync()"
+      >
+        <ion-icon slot="icon-only" name="sync-outline" />
+      </ion-button>
+      <ion-button aria-label="Cerrar sesión" (click)="signOut()">
+        <ion-icon slot="icon-only" name="log-out-outline" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar notas"
+      [value]="store.filter().query"
+      (ionInput)="store.updateFilter({ query: $event.detail.value ?? '' })"
+    />
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (!store.isOnline()) {
+    <ion-note class="ion-padding" color="warning">
+      Sin conexión: los cambios se guardan en el dispositivo.
+    </ion-note>
+  }
+
+  <ion-list>
+    @for (note of store.visibleNotes(); track note.id) {
+      <ion-item [routerLink]="['/notes', note.id]">
+        <app-note-card [note]="note" />
+      </ion-item>
+    } @empty {
+      <ion-item lines="none">Marcador: aquí aparecerán tus notas.</ion-item>
+    }
+  </ion-list>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button aria-label="Nueva nota" routerLink="/notes/new">
+      <ion-icon name="add" />
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GeoNotas</string>
+    <string name="title_activity_main">GeoNotas</string>
+    <string name="package_name">mx.lvisgonzalez.geonotas</string>
+    <string name="custom_url_scheme">mx.lvisgonzalez.geonotas</string>
+</resources>
