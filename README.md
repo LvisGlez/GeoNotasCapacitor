@@ -10,7 +10,7 @@ Estudiantes y personal que trabaja en campo tienen sus fotos, anotaciones, ubica
 
 | Clave | Funcionalidad                     | Descripción                                                                                                                                          |
 | ----- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F1    | Registro e inicio de sesión       | Cuenta con correo y contraseña mediante Supabase Auth.                                                                                               |
+| F1    | Registro e inicio de sesión       | Cuenta con correo y contraseña, o inicio de sesión con Google, mediante Supabase Auth.                                                               |
 | F2    | Gestión de notas                  | Crear, consultar, editar y eliminar notas.                                                                                                           |
 | F3    | Captura de fotografía             | Foto con `@capacitor/camera`, guardada en el dispositivo con `@capacitor/filesystem` hasta que se sincroniza.                                        |
 | F4    | Registro de ubicación             | Coordenadas con `@capacitor/geolocation` y apertura en la app de mapas con una URL `geo:`.                                                           |
@@ -30,6 +30,7 @@ Estado actual: esta es la estructura base. La arquitectura, la base local, el cl
 | Contenedor nativo     | Capacitor (core, cli, android)              | 8.6.0                   |
 | Plugins de Capacitor  | camera, filesystem, geolocation             | 8.2.6, 8.1.5, 8.2.4     |
 |                       | local-notifications, network, preferences   | 8.3.1, 8.0.1, 8.0.1     |
+|                       | app, browser (regreso de Google)            | 8.1.2, 8.0.5            |
 | Backend               | @supabase/supabase-js                       | 2.119.0                 |
 | Base local            | Dexie (IndexedDB)                           | 4.4.7                   |
 | Programación reactiva | RxJS                                        | 7.8.2                   |
@@ -132,7 +133,7 @@ Versiones con las que se creó y compiló el proyecto:
 | -------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Node.js        | 24.22.1 (Angular 22 acepta `^22.22.3`, `^24.15.0` o `>=26`) | `node -v`                                                                   |
 | npm            | 11.19.1                                                     | `npm -v`                                                                    |
-| JDK            | Temurin 21 (Capacitor 8 compila con Java 21)                | `java -version` y `/usr/libexec/java_home -V` (macOS)                       |
+| JDK            | Temurin 21.0.13 (Capacitor 8 compila con Java 21)           | `java -version` y `/usr/libexec/java_home -V` (macOS)                       |
 | Android Studio | 2026.2 (build AI-262.9437.185)                              | Android Studio > About Android Studio                                       |
 | Android SDK    | Platform 36, Build-Tools 35.0.0, Platform-Tools             | `ls $ANDROID_HOME/platforms` y `$ANDROID_HOME/platform-tools/adb --version` |
 
@@ -155,7 +156,7 @@ En Windows, la ruta habitual del SDK es `%LOCALAPPDATA%\Android\Sdk`.
    - la tabla `public.notes` con RLS y políticas de select, insert, update y delete limitadas a `auth.uid() = user_id`;
    - el bucket privado `note-photos`, con políticas que limitan a cada usuario a su carpeta `<user_id>/`.
 3. En Authentication > Sign In / Providers, verifica que Email esté habilitado. Para pruebas puedes desactivar "Confirm email".
-4. En Project Settings > API, copia la Project URL y la anon key (o publishable key).
+4. En Project Settings > API Keys, copia la Project URL y la publishable key (o la anon key).
 5. Copia el archivo de ejemplo y escribe tus valores:
 
    ```bash
@@ -169,7 +170,23 @@ En Windows, la ruta habitual del SDK es `%LOCALAPPDATA%\Android\Sdk`.
 
 Nunca uses la service_role key (ni una `sb_secret_...`) en la app: tiene acceso total a la base y saltaría el RLS. `scripts/set-env.mjs` se detiene si la detecta.
 
-Cómo se maneja la configuración:
+### Inicio de sesión con Google
+
+1. En Google Cloud Console, abre Google Auth Platform y configura la pantalla de consentimiento. Mientras la app esté en modo de prueba, agrega en Público las cuentas que van a entrar.
+2. En Clientes, crea un cliente OAuth de tipo "Aplicación web":
+   - Orígenes autorizados de JavaScript: `http://localhost:4200`
+   - URIs de redireccionamiento autorizados: `https://<tu-proyecto>.supabase.co/auth/v1/callback`
+3. En Supabase, abre Authentication > Sign In / Providers > Google, actívalo y pega el Client ID y el Client Secret. El secreto solo se guarda en Supabase; no va en `.env` ni en la app.
+4. En Authentication > URL Configuration, usa `http://localhost:4200` como Site URL y agrega estas Redirect URLs:
+   - `http://localhost:4200`
+   - `mx.lvisgonzalez.geonotas://login-callback`
+
+La app usa el flujo PKCE de Supabase:
+
+- En el navegador, redirige a Google y regresa a `http://localhost:4200` con un código que Supabase canjea solo.
+- En Android, abre una pestaña de Chrome con `@capacitor/browser`. Al terminar, Supabase regresa a la app por el deep link `mx.lvisgonzalez.geonotas://login-callback`, declarado en `AndroidManifest.xml`. `@capacitor/app` recibe ese enlace y `AuthService` canjea el código por la sesión.
+
+### Cómo se maneja la configuración
 
 - `npm start`, `npm run build` y `npm test` ejecutan antes `scripts/set-env.mjs` mediante los scripts `prestart`, `prebuild` y `pretest`.
 - El script lee `.env` y genera `src/environments/environment.ts`. Este archivo y `.env` están en `.gitignore`.
@@ -215,6 +232,8 @@ Usa esta lista como criterio de aceptación conforme se implementa cada historia
 
 - F1 Registro e inicio de sesión
   - [ ] Crear una cuenta con correo y contraseña; si se pide confirmación, confirmar desde el correo.
+  - [ ] Tocar "Continuar con Google": se abre Chrome, se elige la cuenta y la app regresa sola a la lista de notas.
+  - [ ] Cancelar el inicio de sesión con Google: la app sigue en el login y permite intentarlo de nuevo.
   - [ ] Iniciar sesión, cerrar la app y volver a abrirla: la sesión sigue activa.
   - [ ] Cerrar sesión: la app regresa al login y no deja entrar a `/notes`.
   - [ ] Con una contraseña incorrecta aparece un mensaje de error.
@@ -322,6 +341,11 @@ Usa esta lista como criterio de aceptación conforme se implementa cada historia
 - Los cambios no aparecen en el APK.
   - Causa: casi siempre falta `npm run build` seguido de `npx cap sync android` (o `copy`) antes de compilar. El APK empaqueta lo que hay en `android/app/src/main/assets/public`, no el código de `src/`.
   - Si sigue igual, ejecuta `./gradlew clean assembleDebug` y reinstala con `adb install -r`.
+- El inicio de sesión con Google falla.
+  - `Error 400: redirect_uri_mismatch`: el URI del cliente OAuth no coincide exactamente con `https://<tu-proyecto>.supabase.co/auth/v1/callback`.
+  - `Error 403: access_denied`: la app está en modo de prueba y esa cuenta no está en Público > Usuarios de prueba.
+  - En el teléfono se abre `localhost` en lugar de regresar a la app: falta `mx.lvisgonzalez.geonotas://login-callback` en las Redirect URLs de Supabase.
+  - El navegador no regresa a la app: revisa el `intent-filter` de `AndroidManifest.xml` y vuelve a compilar el APK.
 - La app no se conecta a Supabase.
   - Revisa que exista `.env` con valores reales. Sin ese archivo se usan los ficticios de `.env.example`.
   - Revisa también que hayas ejecutado `supabase/schema.sql`.

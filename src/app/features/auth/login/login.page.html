@@ -28,7 +28,7 @@
     </ion-item>
   </ion-list>
 
-  @if (message(); as text) {
+  @if (message() ?? auth.googleError(); as text) {
     <ion-text color="medium">
       <p>{{ text }}</p>
     </ion-text>
@@ -37,5 +37,9 @@
   <ion-button expand="block" [disabled]="busy()" (click)="signIn()">Entrar</ion-button>
   <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="signUp()">
     Crear cuenta
+  </ion-button>
+  <ion-button expand="block" fill="clear" [disabled]="busy()" (click)="signInWithGoogle()">
+    <ion-icon slot="start" name="logo-google" />
+    Continuar con Google
   </ion-button>
 </ion-content>

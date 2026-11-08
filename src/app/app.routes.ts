@@ -3,7 +3,7 @@ import { authGuard } from './core/auth/auth.guard';
 import { NotesStore } from './features/notes/state/notes.store';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'notes' },
+  { path: '', pathMatch: 'full', redirectTo: '/notes' },
   {
     path: 'login',
     loadComponent: () => import('./features/auth/login/login.page').then((m) => m.LoginPage),
@@ -35,5 +35,5 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'notes' },
+  { path: '**', redirectTo: '/notes' },
 ];

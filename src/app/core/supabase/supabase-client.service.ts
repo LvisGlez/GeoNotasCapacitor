@@ -14,9 +14,10 @@ export class SupabaseClientService {
     {
       auth: {
         storage: preferencesStorage,
+        flowType: 'pkce',
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: false,
+        detectSessionInUrl: true,
       },
     },
   );
