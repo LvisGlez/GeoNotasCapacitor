@@ -61,13 +61,38 @@ describe('NoteEditorPage', () => {
 
   it('muestra el error y se queda en el editor si la nota no se puede guardar', async () => {
     const fixture = await render();
-    store.save.mockRejectedValueOnce(new Error('La nota necesita un título.'));
+    store.save.mockRejectedValueOnce(new Error('No se pudo guardar la nota.'));
 
+    fixture.componentInstance.patch({ title: 'Visita a campo' });
     await fixture.componentInstance.save();
     await fixture.whenStable();
 
     const error = (fixture.nativeElement as HTMLElement).querySelector('.form-error');
-    expect(error?.textContent).toContain('La nota necesita un título.');
+    expect(error?.textContent).toContain('No se pudo guardar la nota.');
     expect(nav.navigateBack).not.toHaveBeenCalled();
+  });
+
+  it('no guarda un título o contenido con signos como ">>>" y marca los campos con su error', async () => {
+    const fixture = await render();
+
+    fixture.componentInstance.patch({ title: ' >>>', content: '!!!' });
+    await fixture.componentInstance.save();
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const errors = [...element.querySelectorAll('.field-error')].map((p) => p.textContent?.trim());
+    expect(store.save).not.toHaveBeenCalled();
+    expect(errors).toEqual([
+      'El título no puede llevar los signos < ni >.',
+      'El contenido necesita letras o números, no solo signos.',
+    ]);
+    expect(element.querySelectorAll('.field.invalid')).toHaveLength(2);
+  });
+
+  it('no muestra errores antes de que se toquen los campos', async () => {
+    const element = (await render()).nativeElement as HTMLElement;
+
+    expect(element.querySelector('.field.invalid')).toBeNull();
+    expect(element.querySelector('.field-error')).toBeNull();
   });
 });

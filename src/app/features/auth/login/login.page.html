@@ -9,7 +9,7 @@
     <section class="login-card" aria-labelledby="login-title">
       <h2 id="login-title">Inicia sesión</h2>
 
-      <div class="field">
+      <div class="field" [class.invalid]="touched().email && !!emailError()">
         <ion-input
           label="Correo"
           labelPlacement="stacked"
@@ -20,9 +20,13 @@
           placeholder="tu@correo.com"
           [value]="email()"
           (ionInput)="email.set($event.detail.value ?? '')"
+          (ionBlur)="touch('email')"
         />
       </div>
-      <div class="field">
+      @if (touched().email && emailError(); as error) {
+        <p class="field-error" role="alert">{{ error }}</p>
+      }
+      <div class="field" [class.invalid]="touched().password && !!passwordError()">
         <ion-input
           label="Contraseña"
           labelPlacement="stacked"
@@ -31,6 +35,7 @@
           [type]="showPassword() ? 'text' : 'password'"
           [value]="password()"
           (ionInput)="password.set($event.detail.value ?? '')"
+          (ionBlur)="touch('password')"
           (keyup.enter)="signIn()"
         >
           <ion-button
@@ -49,6 +54,9 @@
           </ion-button>
         </ion-input>
       </div>
+      @if (touched().password && passwordError(); as error) {
+        <p class="field-error" role="alert">{{ error }}</p>
+      }
 
       @if (message() ?? auth.googleError(); as text) {
         <p class="login-message" role="status">{{ text }}</p>

@@ -64,4 +64,11 @@ describe('SaveNoteUseCase', () => {
     );
     expect(repository.saved).toHaveLength(0);
   });
+
+  it('rechaza un título hecho solo de signos y no la guarda', async () => {
+    await expect(useCase.execute({ ...createNote('n3'), title: ' >>>' })).rejects.toThrow(
+      'El título no puede llevar los signos < ni >.',
+    );
+    expect(repository.saved).toHaveLength(0);
+  });
 });

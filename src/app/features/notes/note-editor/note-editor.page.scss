@@ -27,6 +27,25 @@
     border-color: var(--ion-color-primary);
     box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.15);
   }
+
+  &.invalid,
+  &.invalid:focus-within {
+    border-color: var(--ion-color-danger);
+    box-shadow: 0 0 0 3px rgba(var(--ion-color-danger-rgb), 0.12);
+  }
+
+  // El recuadro ya marca el campo; sin esto Ionic dibuja una línea sobre el contador.
+  ion-input,
+  ion-textarea {
+    --border-width: 0;
+  }
+}
+
+.field-error {
+  margin: -6px 4px 12px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ion-color-danger);
 }
 
 .editor-fields {

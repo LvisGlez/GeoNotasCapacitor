@@ -16,28 +16,40 @@
   <div class="editor-layout">
     @if (draft(); as note) {
       <section class="editor-card" aria-label="Datos de la nota">
-        <div class="field">
+        <div class="field" [class.invalid]="touched().title && !!errors().title">
           <ion-input
             label="Título"
             labelPlacement="stacked"
             placeholder="Ej. Visita a la parcela norte"
             enterkeyhint="next"
             [autofocus]="isNew()"
+            [maxlength]="titleMaxLength"
+            [counter]="true"
             [value]="note.title"
             (ionInput)="patch({ title: $event.detail.value ?? '' })"
+            (ionBlur)="touch('title')"
           />
         </div>
-        <div class="field">
+        @if (touched().title && errors().title; as message) {
+          <p class="field-error" role="alert">{{ message }}</p>
+        }
+        <div class="field" [class.invalid]="touched().content && !!errors().content">
           <ion-textarea
             label="Contenido"
             labelPlacement="stacked"
             placeholder="Escribe los detalles de tu nota"
             [autoGrow]="true"
             [rows]="6"
+            [maxlength]="contentMaxLength"
+            [counter]="true"
             [value]="note.content"
             (ionInput)="patch({ content: $event.detail.value ?? '' })"
+            (ionBlur)="touch('content')"
           />
         </div>
+        @if (touched().content && errors().content; as message) {
+          <p class="field-error" role="alert">{{ message }}</p>
+        }
         @if (error(); as message) {
           <p class="form-error" role="alert">{{ message }}</p>
         }

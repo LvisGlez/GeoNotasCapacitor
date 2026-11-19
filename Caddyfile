@@ -8,11 +8,22 @@
 	root * /srv
 	encode zstd gzip
 
+	@archivo path_regexp \.[A-Za-z0-9]+$
 	# El navegador debe revisar estos archivos en cada visita para detectar versiones nuevas.
-	@sinCache path / /index.html /ngsw-worker.js /ngsw.json /safety-worker.js /worker-basic.min.js /manifest.webmanifest
-	header @sinCache Cache-Control "no-cache"
+	@sinCache path /index.html /ngsw-worker.js /ngsw.json /safety-worker.js /worker-basic.min.js /manifest.webmanifest
 
-	# Las rutas de Angular, como /notes/123, regresan index.html.
-	try_files {path} /index.html
-	file_server
+	# Archivos como /main-ABC.js o /icons/icon-192.png. Si no existen dan 404 en lugar de
+	# index.html, para que un chunk de una versión anterior no se cargue como página.
+	handle @archivo {
+		header @sinCache Cache-Control "no-cache"
+		file_server
+	}
+
+	# Las rutas de Angular, como / o /notes/123, regresan index.html sin guardarlo en caché,
+	# así un enlace directo siempre pide los chunks de la versión publicada.
+	handle {
+		header Cache-Control "no-cache"
+		rewrite * /index.html
+		file_server
+	}
 }

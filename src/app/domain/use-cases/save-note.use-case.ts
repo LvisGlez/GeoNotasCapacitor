@@ -1,4 +1,5 @@
 import type { Note } from '../models/note';
+import { firstNoteError } from '../models/note-validation';
 import type { NoteRepository } from '../repositories/note.repository';
 
 export class SaveNoteUseCase {
@@ -10,9 +11,14 @@ export class SaveNoteUseCase {
 
   /** Valida la nota, la marca como pendiente de sincronizar y la guarda. */
   async execute(note: Note): Promise<Note> {
-    const title = note.title.trim();
-    if (!title) throw new Error('La nota necesita un título.');
-    const saved: Note = { ...note, title, updatedAt: this.now(), syncStatus: 'pending' };
+    const error = firstNoteError(note);
+    if (error) throw new Error(error);
+    const saved: Note = {
+      ...note,
+      title: note.title.trim(),
+      updatedAt: this.now(),
+      syncStatus: 'pending',
+    };
     await this.repository.save(saved);
     return saved;
   }
