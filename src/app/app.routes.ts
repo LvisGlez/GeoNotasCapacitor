@@ -24,6 +24,11 @@ export const routes: Routes = [
           import('./features/notes/note-editor/note-editor.page').then((m) => m.NoteEditorPage),
       },
       {
+        path: 'reminders',
+        loadComponent: () =>
+          import('./features/notes/reminders/reminders.page').then((m) => m.RemindersPage),
+      },
+      {
         path: ':id',
         loadComponent: () =>
           import('./features/notes/note-detail/note-detail.page').then((m) => m.NoteDetailPage),
@@ -34,6 +39,11 @@ export const routes: Routes = [
           import('./features/notes/note-editor/note-editor.page').then((m) => m.NoteEditorPage),
       },
     ],
+  },
+  {
+    path: 'settings',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/settings/settings.page').then((m) => m.SettingsPage),
   },
   { path: '**', redirectTo: '/notes' },
 ];

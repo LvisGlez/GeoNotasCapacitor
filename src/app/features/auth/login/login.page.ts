@@ -1,36 +1,15 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonInput,
-  IonItem,
-  IonList,
-  IonText,
-  IonTitle,
-  IonToolbar,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonIcon, IonInput, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { logoGoogle } from 'ionicons/icons';
+import { eyeOffOutline, eyeOutline, logoGoogle } from 'ionicons/icons';
 import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
-    IonList,
-    IonItem,
-    IonInput,
-    IonButton,
-    IonIcon,
-    IonText,
-  ],
+  imports: [IonContent, IonInput, IonButton, IonIcon, IonSpinner],
   templateUrl: './login.page.html',
+  styleUrl: './login.page.scss',
 })
 export class LoginPage {
   private readonly router = inject(Router);
@@ -38,12 +17,13 @@ export class LoginPage {
 
   protected readonly email = signal('');
   protected readonly password = signal('');
+  protected readonly showPassword = signal(false);
   protected readonly busy = signal(false);
   protected readonly message = signal<string | null>(null);
 
-  /** Registra el icono de Google y abre las notas en cuanto hay sesión. */
+  /** Registra los iconos y abre las notas en cuanto hay sesión. */
   constructor() {
-    addIcons({ logoGoogle });
+    addIcons({ eyeOffOutline, eyeOutline, logoGoogle });
     effect(() => {
       if (this.auth.isAuthenticated()) {
         void this.router.navigateByUrl('/notes', { replaceUrl: true });

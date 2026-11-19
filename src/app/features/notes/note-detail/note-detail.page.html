@@ -3,18 +3,67 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/notes" />
     </ion-buttons>
-    <ion-title>Detalle</ion-title>
-    <ion-buttons slot="end">
-      <ion-button [routerLink]="['/notes', id(), 'edit']">Editar</ion-button>
-    </ion-buttons>
+    <ion-title>Nota</ion-title>
+    @if (note()) {
+      <ion-buttons slot="end">
+        <ion-button [strong]="true" [routerLink]="['/notes', id(), 'edit']">Editar</ion-button>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  @if (note(); as current) {
-    <app-note-card [note]="current" />
-  } @else {
-    <p>Nota no encontrada.</p>
-  }
-  <p>Marcador: foto, botón para abrir en mapas y recordatorio de la nota.</p>
+<ion-content class="detail-content">
+  <div class="detail-layout">
+    @if (note(); as current) {
+      <article class="detail-card">
+        <h1>{{ current.title || 'Sin título' }}</h1>
+        <p class="detail-meta">
+          Modificada: {{ current.updatedAt | noteDate: 'full' }}
+          @if (current.syncStatus === 'pending') {
+            <span class="pending">
+              <ion-icon name="cloud-upload-outline" aria-hidden="true" />
+              Pendiente de sincronizar
+            </span>
+          }
+        </p>
+        @if (current.reminderAt; as reminderAt) {
+          <p class="detail-reminder" [class.overdue]="reminderAt <= clock.now()">
+            <ion-icon name="alarm-outline" aria-hidden="true" />
+            {{ reminderAt <= clock.now() ? 'Recordatorio vencido' : 'Recordatorio' }}:
+            {{ reminderAt | noteDate: 'full' }}
+          </p>
+        }
+        @if (current.content) {
+          <p class="detail-body">{{ current.content }}</p>
+        } @else {
+          <p class="detail-body empty">Esta nota no tiene contenido.</p>
+        }
+      </article>
+
+      <div class="detail-extras">
+        <app-note-photo [note]="current" />
+        <app-note-location [note]="current" />
+      </div>
+
+      <ion-button
+        class="delete-button"
+        expand="block"
+        fill="outline"
+        color="danger"
+        (click)="remove()"
+      >
+        <ion-icon slot="start" name="trash-outline" aria-hidden="true" />
+        Eliminar nota
+      </ion-button>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <ion-icon name="document-text-outline" aria-hidden="true" />
+        </div>
+        <h2>Nota no encontrada</h2>
+        <p>Puede que se haya eliminado en otro dispositivo.</p>
+        <ion-button routerLink="/notes">Volver a mis notas</ion-button>
+      </div>
+    }
+  </div>
 </ion-content>

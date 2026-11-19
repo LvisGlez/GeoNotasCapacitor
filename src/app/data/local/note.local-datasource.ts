@@ -32,6 +32,14 @@ export class NoteLocalDataSource {
     await this.db.notes.put(note);
   }
 
+  /** Reemplaza una nota por otra con id nuevo, en una sola transacción. */
+  async replace(oldId: string, note: Note): Promise<void> {
+    await this.db.transaction('rw', this.db.notes, async () => {
+      await this.db.notes.delete(oldId);
+      await this.db.notes.put(note);
+    });
+  }
+
   /** Marca una nota como eliminada y pendiente de sincronizar. */
   async markDeleted(id: string, now: number): Promise<void> {
     await this.db.notes.update(id, { deleted: true, updatedAt: now, syncStatus: 'pending' });

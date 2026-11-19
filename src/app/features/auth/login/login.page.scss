@@ -1,0 +1,119 @@
+.login {
+  --background: var(--app-page-background);
+}
+
+.hero {
+  padding: calc(var(--ion-safe-area-top, 0px) + 48px) 24px 88px;
+  border-radius: 0 0 32px 32px;
+  text-align: center;
+  color: var(--ion-color-primary-contrast);
+  background: linear-gradient(160deg, var(--ion-color-primary), var(--ion-color-primary-shade));
+
+  h1 {
+    margin: 16px 0 8px;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    max-width: 320px;
+    margin: 0 auto;
+    line-height: 1.4;
+    opacity: 0.9;
+  }
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 18px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  // Igual que el ícono de la app en ambos modos: letras azules sobre blanco.
+  color: #0054e9;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.login-card {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  margin: -56px auto 32px;
+  padding: 24px 20px;
+  border-radius: 20px;
+  background: var(--app-surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  ion-button {
+    --border-radius: 12px;
+  }
+}
+
+.field {
+  margin-bottom: 12px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--ion-background-color-step-250, #c8c7cc);
+  border-radius: 12px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:focus-within {
+    border-color: var(--ion-color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.15);
+  }
+}
+
+.login-message {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.primary-action {
+  min-height: 48px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 0.8125rem;
+  color: var(--ion-color-medium);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.3;
+  }
+}
+
+.signup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0 0;
+  font-size: 0.875rem;
+  color: var(--ion-color-medium);
+}

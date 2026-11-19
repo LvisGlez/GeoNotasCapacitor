@@ -4,9 +4,67 @@
       <ion-back-button defaultHref="/notes" />
     </ion-buttons>
     <ion-title>{{ isNew() ? 'Nueva nota' : 'Editar nota' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button [strong]="true" [disabled]="!draft() || saving()" (click)="save()">
+        Guardar
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding">
-  <p>Marcador: formulario de la nota con título, contenido, foto, ubicación y recordatorio.</p>
+<ion-content class="editor-content">
+  <div class="editor-layout">
+    @if (draft(); as note) {
+      <section class="editor-card" aria-label="Datos de la nota">
+        <div class="field">
+          <ion-input
+            label="Título"
+            labelPlacement="stacked"
+            placeholder="Ej. Visita a la parcela norte"
+            enterkeyhint="next"
+            [autofocus]="isNew()"
+            [value]="note.title"
+            (ionInput)="patch({ title: $event.detail.value ?? '' })"
+          />
+        </div>
+        <div class="field">
+          <ion-textarea
+            label="Contenido"
+            labelPlacement="stacked"
+            placeholder="Escribe los detalles de tu nota"
+            [autoGrow]="true"
+            [rows]="6"
+            [value]="note.content"
+            (ionInput)="patch({ content: $event.detail.value ?? '' })"
+          />
+        </div>
+        @if (error(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+      </section>
+
+      <div class="editor-fields">
+        <app-note-photo-field [note]="note" (changed)="patch($event)" />
+        <app-note-location-field [note]="note" (changed)="patch($event)" />
+        <app-note-reminder-field [note]="note" (changed)="patch($event)" />
+      </div>
+
+      <ion-button class="save-button" expand="block" [disabled]="saving()" (click)="save()">
+        @if (saving()) {
+          <ion-spinner name="crescent" aria-label="Guardando" />
+        } @else {
+          Guardar nota
+        }
+      </ion-button>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <ion-icon name="document-text-outline" aria-hidden="true" />
+        </div>
+        <h2>Nota no encontrada</h2>
+        <p>Puede que se haya eliminado en otro dispositivo.</p>
+        <ion-button routerLink="/notes">Volver a mis notas</ion-button>
+      </div>
+    }
+  </div>
 </ion-content>

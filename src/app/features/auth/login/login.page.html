@@ -1,45 +1,86 @@
-<ion-header>
-  <ion-toolbar color="primary">
-    <ion-title>GeoNotas</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="login">
+  <div class="login-layout">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">GN</div>
+      <h1>GeoNotas</h1>
+      <p>Tus notas con foto, ubicación y recordatorios, aunque no tengas señal.</p>
+    </header>
 
-<ion-content class="ion-padding">
-  <ion-list>
-    <ion-item>
-      <ion-input
-        label="Correo"
-        labelPlacement="stacked"
-        type="email"
-        autocomplete="email"
-        [value]="email()"
-        (ionInput)="email.set($event.detail.value ?? '')"
-      />
-    </ion-item>
-    <ion-item>
-      <ion-input
-        label="Contraseña"
-        labelPlacement="stacked"
-        type="password"
-        autocomplete="current-password"
-        [value]="password()"
-        (ionInput)="password.set($event.detail.value ?? '')"
-      />
-    </ion-item>
-  </ion-list>
+    <section class="login-card" aria-labelledby="login-title">
+      <h2 id="login-title">Inicia sesión</h2>
 
-  @if (message() ?? auth.googleError(); as text) {
-    <ion-text color="medium">
-      <p>{{ text }}</p>
-    </ion-text>
-  }
+      <div class="field">
+        <ion-input
+          label="Correo"
+          labelPlacement="stacked"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          enterkeyhint="next"
+          placeholder="tu@correo.com"
+          [value]="email()"
+          (ionInput)="email.set($event.detail.value ?? '')"
+        />
+      </div>
+      <div class="field">
+        <ion-input
+          label="Contraseña"
+          labelPlacement="stacked"
+          autocomplete="current-password"
+          enterkeyhint="go"
+          [type]="showPassword() ? 'text' : 'password'"
+          [value]="password()"
+          (ionInput)="password.set($event.detail.value ?? '')"
+          (keyup.enter)="signIn()"
+        >
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="medium"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="showPassword.set(!showPassword())"
+          >
+            <ion-icon
+              slot="icon-only"
+              aria-hidden="true"
+              [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
+            />
+          </ion-button>
+        </ion-input>
+      </div>
 
-  <ion-button expand="block" [disabled]="busy()" (click)="signIn()">Entrar</ion-button>
-  <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="signUp()">
-    Crear cuenta
-  </ion-button>
-  <ion-button expand="block" fill="clear" [disabled]="busy()" (click)="signInWithGoogle()">
-    <ion-icon slot="start" name="logo-google" />
-    Continuar con Google
-  </ion-button>
+      @if (message() ?? auth.googleError(); as text) {
+        <p class="login-message" role="status">{{ text }}</p>
+      }
+
+      <ion-button class="primary-action" expand="block" [disabled]="busy()" (click)="signIn()">
+        @if (busy()) {
+          <ion-spinner name="crescent" aria-label="Cargando" />
+        } @else {
+          Entrar
+        }
+      </ion-button>
+
+      <div class="divider" role="separator"><span>o</span></div>
+
+      <ion-button
+        expand="block"
+        fill="outline"
+        color="medium"
+        [disabled]="busy()"
+        (click)="signInWithGoogle()"
+      >
+        <ion-icon slot="start" name="logo-google" aria-hidden="true" />
+        Continuar con Google
+      </ion-button>
+
+      <p class="signup">
+        ¿Primera vez en GeoNotas?
+        <ion-button fill="clear" size="small" [disabled]="busy()" (click)="signUp()">
+          Crear cuenta
+        </ion-button>
+      </p>
+    </section>
+  </div>
 </ion-content>

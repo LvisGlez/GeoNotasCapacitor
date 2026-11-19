@@ -1,0 +1,163 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/notes" />
+    </ion-buttons>
+    <ion-title>Permisos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="settings-content">
+  <div class="settings-layout">
+    <div class="summary" [class.ready]="!permissions.missing().length" role="status">
+      <ion-icon
+        aria-hidden="true"
+        [name]="permissions.missing().length ? 'alert-circle-outline' : 'checkmark-circle-outline'"
+      />
+      <p>
+        @if (permissions.missing().length) {
+          Falta activar {{ missingText() }} para que GeoNotas funcione completa.
+        } @else {
+          Todo listo: GeoNotas tiene los permisos que necesita.
+        }
+      </p>
+    </div>
+
+    <section class="permission" aria-labelledby="notifications-title">
+      <div class="permission-header">
+        <ion-icon name="notifications-outline" aria-hidden="true" />
+        <div class="permission-text">
+          <h2 id="notifications-title">Notificaciones</h2>
+          <p>Para avisarte a la hora de tus recordatorios.</p>
+        </div>
+        <span class="status" [class]="notificationsStatus().tone">
+          {{ notificationsStatus().label }}
+        </span>
+      </div>
+      @switch (permissions.notifications()) {
+        @case ('prompt') {
+          <ion-button (click)="permissions.enableNotifications()"
+            >Activar notificaciones</ion-button
+          >
+        }
+        @case ('granted') {
+          <ion-button fill="outline" (click)="sendTest()">Probar notificación</ion-button>
+          @if (!permissions.isNative) {
+            <p class="help">
+              Los avisos llegan mientras GeoNotas está abierta; si estaba cerrada, aparecen al
+              volver a abrirla.
+            </p>
+          }
+        }
+        @case ('denied') {
+          <p class="help">Están bloqueadas. Para activarlas:</p>
+          <ol class="steps">
+            @for (step of notificationSteps; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+          <ion-button fill="outline" (click)="reload()">Ya lo cambié, revisar de nuevo</ion-button>
+        }
+        @case ('unsupported') {
+          <p class="help">
+            Este navegador no permite notificaciones. En iPhone, primero instala GeoNotas en tu
+            pantalla de inicio.
+          </p>
+        }
+      }
+      @if (testMessage(); as text) {
+        <p class="help" role="status">{{ text }}</p>
+      }
+    </section>
+
+    <section class="permission" aria-labelledby="location-title">
+      <div class="permission-header">
+        <ion-icon name="location-outline" aria-hidden="true" />
+        <div class="permission-text">
+          <h2 id="location-title">Ubicación</h2>
+          <p>Para guardar dónde tomaste cada nota.</p>
+        </div>
+        <span class="status" [class]="locationStatus().tone">{{ locationStatus().label }}</span>
+      </div>
+      @switch (permissions.locationAccess()) {
+        @case ('prompt') {
+          <ion-button fill="outline" (click)="permissions.enableLocation()"
+            >Activar ahora</ion-button
+          >
+          <p class="help">También se pide la primera vez que tocas "Usar mi ubicación".</p>
+        }
+        @case ('denied') {
+          <p class="help">Está bloqueada. Para activarla:</p>
+          <ol class="steps">
+            @for (step of locationSteps; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+          <ion-button fill="outline" (click)="reload()">Ya lo cambié, revisar de nuevo</ion-button>
+        }
+        @case ('unsupported') {
+          <p class="help">Este navegador no permite obtener la ubicación.</p>
+        }
+      }
+    </section>
+
+    @if (permissions.isNative) {
+      <section class="permission" aria-labelledby="camera-title">
+        <div class="permission-header">
+          <ion-icon name="camera-outline" aria-hidden="true" />
+          <div class="permission-text">
+            <h2 id="camera-title">Cámara</h2>
+            <p>Para tomar la foto de tus notas.</p>
+          </div>
+          <span class="status" [class]="cameraStatus().tone">{{ cameraStatus().label }}</span>
+        </div>
+        @switch (permissions.cameraAccess()) {
+          @case ('prompt') {
+            <ion-button fill="outline" (click)="permissions.enableCamera()"
+              >Activar ahora</ion-button
+            >
+          }
+          @case ('denied') {
+            <p class="help">
+              Está bloqueada. Actívala en Ajustes del teléfono, Apps, GeoNotas, Permisos, Cámara.
+            </p>
+            <ion-button fill="outline" (click)="reload()">
+              Ya lo cambié, revisar de nuevo
+            </ion-button>
+          }
+        }
+      </section>
+    } @else {
+      <section class="permission" aria-labelledby="install-title">
+        <div class="permission-header">
+          <ion-icon name="download-outline" aria-hidden="true" />
+          <div class="permission-text">
+            <h2 id="install-title">Instalar GeoNotas</h2>
+            <p>Para abrirla como app, con su ícono, y usarla sin conexión.</p>
+          </div>
+          <span class="status" [class]="installStatus().tone">{{ installStatus().label }}</span>
+        </div>
+        @switch (installer.state()) {
+          @case ('installed') {
+            <p class="help">Ya está instalada en este dispositivo.</p>
+          }
+          @case ('available') {
+            <ion-button (click)="installer.install()">Instalar</ion-button>
+          }
+          @case ('manual') {
+            <p class="help">
+              En iPhone o iPad toca Compartir y luego "Agregar a inicio". En Safari de Mac abre el
+              menú Archivo y elige "Agregar al Dock".
+            </p>
+          }
+          @default {
+            <p class="help">
+              Si tu navegador lo permite, abre su menú y elige "Instalar GeoNotas" o "Agregar a la
+              pantalla de inicio".
+            </p>
+          }
+        }
+      </section>
+    }
+  </div>
+</ion-content>

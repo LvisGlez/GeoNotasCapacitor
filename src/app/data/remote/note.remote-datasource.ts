@@ -41,6 +41,13 @@ export class NoteRemoteDataSource {
     return data.length > 0;
   }
 
+  /** Indica si la nota existe en el servidor y la cuenta actual puede verla. */
+  async exists(id: string): Promise<boolean> {
+    const { data, error } = await this.supabase.from(TABLE).select('id').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data !== null;
+  }
+
   /** Elimina definitivamente una nota del usuario autenticado. */
   async delete(id: string): Promise<void> {
     const { error } = await this.supabase

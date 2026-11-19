@@ -1,0 +1,69 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/notes" />
+    </ion-buttons>
+    <ion-title>Recordatorios</ion-title>
+  </ion-toolbar>
+  <ion-toolbar color="primary">
+    <ion-segment [value]="tab()" (ionChange)="selectTab($event.detail.value)">
+      <ion-segment-button value="upcoming">
+        <ion-label>Próximos ({{ store.reminderGroups().upcoming.length }})</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="overdue">
+        <ion-label>Vencidos ({{ store.reminderGroups().overdue.length }})</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="reminders-content">
+  <div class="reminders-layout">
+    @for (section of sections(); track section.label) {
+      <section class="reminder-section" [attr.aria-label]="section.label">
+        <h2>{{ section.label }}</h2>
+        @for (note of section.notes; track note.id) {
+          <article class="reminder" [class.overdue]="tab() === 'overdue'">
+            <a class="reminder-main" [routerLink]="['/notes', note.id]">
+              <span class="reminder-title">{{ note.title || 'Sin título' }}</span>
+              <span class="reminder-when">
+                <ion-icon name="alarm-outline" aria-hidden="true" />
+                @if (tab() === 'overdue') {
+                  Venció: {{ note.reminderAt! | noteDate: 'full' }}
+                } @else {
+                  {{ note.reminderAt! | noteDate: 'full' }}
+                }
+              </span>
+            </a>
+            <div class="reminder-actions">
+              <ion-button size="small" fill="outline" (click)="snooze(note)">
+                <ion-icon slot="start" name="time-outline" aria-hidden="true" />
+                Posponer
+              </ion-button>
+              <ion-button size="small" (click)="complete(note)">
+                <ion-icon slot="start" name="checkmark-done-outline" aria-hidden="true" />
+                Hecho
+              </ion-button>
+            </div>
+          </article>
+        }
+      </section>
+    } @empty {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <ion-icon
+            aria-hidden="true"
+            [name]="tab() === 'overdue' ? 'checkmark-done-outline' : 'alarm-outline'"
+          />
+        </div>
+        @if (tab() === 'overdue') {
+          <h2>Estás al día</h2>
+          <p>No tienes recordatorios vencidos.</p>
+        } @else {
+          <h2>Sin recordatorios próximos</h2>
+          <p>Abre una nota y toca Programar para que GeoNotas te avise.</p>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

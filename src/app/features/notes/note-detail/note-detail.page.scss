@@ -1,0 +1,118 @@
+.detail-content {
+  --background: var(--app-page-background);
+}
+
+.detail-layout {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+}
+
+.detail-card {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--app-surface);
+
+  h1 {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ion-color-medium);
+}
+
+.pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--ion-text-color, #000);
+  background: rgba(var(--ion-color-warning-rgb), 0.2);
+}
+
+.detail-reminder {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+
+  &.overdue,
+  &.overdue ion-icon {
+    color: var(--ion-color-danger);
+  }
+}
+
+.detail-extras {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+
+  // La foto va en su propia tarjeta; si la nota no tiene foto, no queda un hueco.
+  app-note-photo:not(:empty) {
+    display: block;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--app-surface);
+  }
+}
+
+.detail-body {
+  margin: 16px 0 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  &.empty {
+    color: var(--ion-color-medium);
+  }
+}
+
+.delete-button {
+  --border-radius: 12px;
+  margin-top: 24px;
+}
+
+.empty-state {
+  padding: 56px 16px;
+  text-align: center;
+
+  h2 {
+    margin: 16px 0 8px;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 20px;
+    color: var(--ion-color-medium);
+  }
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border-radius: 50%;
+  font-size: 36px;
+  color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+}

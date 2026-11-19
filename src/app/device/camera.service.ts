@@ -2,9 +2,27 @@ import { Injectable } from '@angular/core';
 import { Camera } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
+import { type PermissionAccess, toPermissionAccess } from './permission-access';
 
 @Injectable({ providedIn: 'root' })
 export class CameraService {
+  /** Consulta el permiso de la cámara; en el navegador no hace falta porque se usa el selector de fotos. */
+  async checkPermission(): Promise<PermissionAccess> {
+    if (!Capacitor.isNativePlatform()) return 'granted';
+    try {
+      return toPermissionAccess((await Camera.checkPermissions()).camera);
+    } catch {
+      return 'unsupported';
+    }
+  }
+
+  /** Pide el permiso de la cámara en el teléfono. */
+  async requestPermission(): Promise<boolean> {
+    if (!Capacitor.isNativePlatform()) return true;
+    const { camera } = await Camera.requestPermissions({ permissions: ['camera'] });
+    return camera === 'granted';
+  }
+
   /** Toma una foto, la guarda en el almacenamiento privado de la app y devuelve su ruta. */
   async takePhoto(noteId: string): Promise<string> {
     const result = await Camera.takePhoto({
@@ -15,7 +33,8 @@ export class CameraService {
     });
     if (!result.webPath) throw new Error('No se obtuvo la foto.');
     const photo = await (await fetch(result.webPath)).blob();
-    const path = `photos/${noteId}.jpg`;
+    // Un nombre nuevo en cada foto, para que la vista previa cambie al reemplazarla.
+    const path = `photos/${noteId}-${Date.now()}.jpg`;
     await Filesystem.writeFile({
       path,
       data: await blobToBase64(photo),

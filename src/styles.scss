@@ -1,1 +1,96 @@
 /* Los estilos base de Ionic se cargan desde angular.json (build.options.styles). */
+/* El color principal es el azul de Ionic (#0054e9), el mismo del manifest y los íconos de la PWA. */
+
+:root {
+  /* Fondo de las pantallas con tarjetas y fondo de las tarjetas. */
+  --app-page-background: var(--ion-background-color-step-50, #f2f2f2);
+  --app-surface: var(--ion-card-background, #fff);
+  /* Relleno de etiquetas y chips; se ve tanto sobre blanco como sobre gris oscuro. */
+  --app-chip-background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.07);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --app-page-background: var(--ion-background-color, #121212);
+    --app-chip-background: rgba(var(--ion-text-color-rgb, 255, 255, 255), 0.1);
+  }
+}
+
+ion-title {
+  font-weight: 600;
+}
+
+/* Textos de botón en oración ("Crear cuenta") en lugar de mayúsculas, igual en Android y iPhone. */
+ion-button,
+ion-segment-button {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+ion-toast {
+  --border-radius: 12px;
+}
+
+ion-toast::part(button) {
+  text-transform: none;
+}
+
+/* En Android y escritorio el botón de regresar es solo la flecha; el texto "Atrás" es para iPhone. */
+ion-back-button.md::part(text) {
+  display: none;
+}
+
+/* Botones de los diálogos en oración y la acción destructiva en rojo, como en iPhone. */
+ion-alert.md .alert-button {
+  text-transform: none;
+}
+
+ion-alert.md .alert-button-role-destructive {
+  color: var(--ion-color-danger);
+}
+
+/* Bloques de foto, ubicación y recordatorio del editor y del detalle. */
+.note-field {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--app-surface);
+}
+
+.note-field-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--ion-color-primary);
+  }
+}
+
+.note-field-value {
+  margin: 0;
+  color: var(--ion-color-medium);
+}
+
+.note-field-message {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  background: rgba(var(--ion-color-warning-rgb), 0.18);
+}
+
+.note-field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  ion-button {
+    --border-radius: 10px;
+    margin: 0;
+  }
+}

@@ -1,0 +1,80 @@
+.editor-content {
+  --background: var(--app-page-background);
+}
+
+.editor-layout {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+}
+
+.editor-card {
+  padding: 20px 16px 8px;
+  border-radius: 16px;
+  background: var(--app-surface);
+}
+
+.field {
+  margin-bottom: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--ion-background-color-step-250, #c8c7cc);
+  border-radius: 12px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:focus-within {
+    border-color: var(--ion-color-primary);
+    box-shadow: 0 0 0 3px rgba(var(--ion-color-primary-rgb), 0.15);
+  }
+}
+
+.editor-fields {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.form-error {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: var(--ion-color-danger);
+  background: rgba(var(--ion-color-danger-rgb), 0.1);
+}
+
+.save-button {
+  --border-radius: 12px;
+  min-height: 48px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+.empty-state {
+  padding: 56px 16px;
+  text-align: center;
+
+  h2 {
+    margin: 16px 0 8px;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 20px;
+    color: var(--ion-color-medium);
+  }
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border-radius: 50%;
+  font-size: 36px;
+  color: var(--ion-color-primary);
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+}

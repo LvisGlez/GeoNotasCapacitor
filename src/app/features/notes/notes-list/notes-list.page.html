@@ -7,38 +7,142 @@
         [disabled]="!store.isOnline() || store.syncing()"
         (click)="store.sync()"
       >
-        <ion-icon slot="icon-only" name="sync-outline" />
+        <ion-icon slot="icon-only" name="sync-outline" [class.spinning]="store.syncing()" />
+      </ion-button>
+      <ion-button
+        class="badge-button"
+        routerLink="/notes/reminders"
+        [attr.aria-label]="
+          overdueCount() ? 'Recordatorios: ' + overdueCount() + ' vencidos' : 'Recordatorios'
+        "
+      >
+        <ion-icon slot="icon-only" name="alarm-outline" />
+        @if (overdueCount()) {
+          <span class="count-badge" aria-hidden="true">{{ overdueCount() }}</span>
+        }
+      </ion-button>
+      <ion-button
+        class="badge-button"
+        routerLink="/settings"
+        [attr.aria-label]="
+          permissions.missing().length ? 'Permisos: falta activar algo' : 'Permisos'
+        "
+      >
+        <ion-icon slot="icon-only" name="settings-outline" />
+        @if (permissions.missing().length) {
+          <span class="attention-dot" aria-hidden="true"></span>
+        }
       </ion-button>
       <ion-button aria-label="Cerrar sesión" (click)="signOut()">
         <ion-icon slot="icon-only" name="log-out-outline" />
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-toolbar>
+  <ion-toolbar color="primary" class="search-toolbar">
     <ion-searchbar
+      color="light"
       placeholder="Buscar notas"
+      [debounce]="150"
       [value]="store.filter().query"
       (ionInput)="store.updateFilter({ query: $event.detail.value ?? '' })"
     />
   </ion-toolbar>
+  <app-offline-banner />
 </ion-header>
 
-<ion-content>
-  @if (!store.isOnline()) {
-    <ion-note class="ion-padding" color="warning">
-      Sin conexión: los cambios se guardan en el dispositivo.
-    </ion-note>
-  }
-
-  <ion-list>
-    @for (note of store.visibleNotes(); track note.id) {
-      <ion-item [routerLink]="['/notes', note.id]">
-        <app-note-card [note]="note" />
-      </ion-item>
-    } @empty {
-      <ion-item lines="none">Marcador: aquí aparecerán tus notas.</ion-item>
+<ion-content class="notes-content">
+  <div class="notes-layout">
+    <app-permissions-banner />
+    @if (syncError(); as message) {
+      <div class="sync-error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true" />
+        <p>{{ message }}</p>
+        <ion-button size="small" [disabled]="store.syncing()" (click)="store.sync()">
+          Reintentar
+        </ion-button>
+      </div>
     }
-  </ion-list>
+    @if (store.notes().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon"><ion-icon name="map-outline" aria-hidden="true" /></div>
+        <h2>Aún no tienes notas</h2>
+        <p>Guarda ideas con foto, ubicación y recordatorio. Funcionan aunque no tengas señal.</p>
+        <ion-button routerLink="/notes/new">
+          <ion-icon slot="start" name="add" aria-hidden="true" />
+          Crear mi primera nota
+        </ion-button>
+      </div>
+    } @else {
+      <div class="filters" role="group" aria-label="Filtros">
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="store.filter().withReminder"
+          [attr.aria-pressed]="!!store.filter().withReminder"
+          (click)="store.updateFilter({ withReminder: !store.filter().withReminder })"
+        >
+          <ion-icon name="alarm-outline" aria-hidden="true" />
+          Con recordatorio
+        </button>
+        <button
+          type="button"
+          class="filter-chip overdue"
+          [class.active]="store.onlyOverdue()"
+          [attr.aria-pressed]="store.onlyOverdue()"
+          (click)="store.onlyOverdue.set(!store.onlyOverdue())"
+        >
+          <ion-icon name="alert-circle-outline" aria-hidden="true" />
+          Vencidos
+          @if (overdueCount()) {
+            <span class="chip-count">{{ overdueCount() }}</span>
+          }
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="store.filter().withPhoto"
+          [attr.aria-pressed]="!!store.filter().withPhoto"
+          (click)="store.updateFilter({ withPhoto: !store.filter().withPhoto })"
+        >
+          <ion-icon name="image-outline" aria-hidden="true" />
+          Con foto
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="store.filter().withLocation"
+          [attr.aria-pressed]="!!store.filter().withLocation"
+          (click)="store.updateFilter({ withLocation: !store.filter().withLocation })"
+        >
+          <ion-icon name="location-outline" aria-hidden="true" />
+          Con ubicación
+        </button>
+      </div>
+
+      @if (store.visibleNotes().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><ion-icon name="search-outline" aria-hidden="true" /></div>
+          <h2>Sin resultados</h2>
+          @if (store.filter().query) {
+            <p>Ninguna nota coincide con "{{ store.filter().query }}".</p>
+          } @else {
+            <p>Ninguna nota coincide con los filtros elegidos.</p>
+          }
+          @if (store.hasActiveFilters()) {
+            <ion-button fill="outline" (click)="store.clearFilters()">Quitar filtros</ion-button>
+          }
+        </div>
+      } @else {
+        <ion-list [inset]="true" class="notes-list">
+          @for (note of store.visibleNotes(); track note.id) {
+            <ion-item [routerLink]="['/notes', note.id]" [detail]="false">
+              <app-note-card [note]="note" />
+            </ion-item>
+          }
+        </ion-list>
+      }
+    }
+  </div>
 
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button aria-label="Nueva nota" routerLink="/notes/new">

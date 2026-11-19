@@ -1,0 +1,123 @@
+.settings-content {
+  --background: var(--app-page-background);
+}
+
+.settings-layout {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 32px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(var(--ion-color-warning-rgb), 0.2);
+
+  &.ready {
+    background: rgba(var(--ion-color-success-rgb), 0.18);
+  }
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 24px;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.4;
+  }
+}
+
+.permission {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--app-surface);
+
+  ion-button {
+    --border-radius: 10px;
+    margin: 0;
+  }
+}
+
+.permission-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+
+  > ion-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 24px;
+    color: var(--ion-color-primary);
+  }
+}
+
+.permission-text {
+  flex: 1;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.875rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.status {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ion-text-color, #000);
+  background: var(--app-chip-background);
+
+  &.success {
+    background: rgba(var(--ion-color-success-rgb), 0.2);
+  }
+
+  &.warning {
+    background: rgba(var(--ion-color-warning-rgb), 0.25);
+  }
+
+  &.danger {
+    background: rgba(var(--ion-color-danger-rgb), 0.18);
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+
+  li::marker {
+    font-weight: 600;
+    color: var(--ion-color-primary);
+  }
+}
+
+.help {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ion-color-medium);
+}
