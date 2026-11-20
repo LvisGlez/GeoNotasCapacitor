@@ -4,9 +4,51 @@
       <ion-back-button defaultHref="/notes" />
     </ion-buttons>
     <ion-title>{{ isNew() ? 'Nueva nota' : 'Editar nota' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="save()">Guardar</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-  <p>Marcador: formulario de la nota con título, contenido, foto, ubicación y recordatorio.</p>
+  @if (errorMessage(); as error) {
+    <ion-text color="danger">
+      <p class="error-message">{{ error }}</p>
+    </ion-text>
+  }
+
+  <ion-list lines="full">
+    <ion-item>
+      <ion-input
+        label="Título"
+        labelPlacement="floating"
+        placeholder="Escribe el título"
+        [value]="draft().title"
+        (ionInput)="patch({ title: $event.detail.value ?? '' })"
+      />
+    </ion-item>
+
+    <ion-item>
+      <ion-textarea
+        label="Contenido"
+        labelPlacement="floating"
+        placeholder="Escribe el contenido"
+        [autoGrow]="true"
+        [rows]="6"
+        [value]="draft().content"
+        (ionInput)="patch({ content: $event.detail.value ?? '' })"
+      />
+    </ion-item>
+  </ion-list>
+
+  <!-- Componentes de foto, ubicación y recordatorio (Persona 2 y Persona 3) -->
+  <!--
+  <app-note-photo-field [note]="draft()" (changed)="patch($event)" />
+  <app-note-location-field [note]="draft()" (changed)="patch($event)" />
+  <app-note-reminder-field [note]="draft()" (changed)="patch($event)" />
+  -->
+
+  <div class="ion-padding-top">
+    <ion-button expand="block" (click)="save()">Guardar</ion-button>
+  </div>
 </ion-content>

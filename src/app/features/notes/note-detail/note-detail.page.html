@@ -5,16 +5,32 @@
     </ion-buttons>
     <ion-title>Detalle</ion-title>
     <ion-buttons slot="end">
-      <ion-button [routerLink]="['/notes', id(), 'edit']">Editar</ion-button>
+      @if (note()) {
+        <ion-button [routerLink]="['/notes', id(), 'edit']">Editar</ion-button>
+        <ion-button color="danger" (click)="remove()">Eliminar</ion-button>
+      }
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
   @if (note(); as current) {
-    <app-note-card [note]="current" />
+    <article class="note-detail">
+      <h1>{{ current.title || 'Sin título' }}</h1>
+      <p class="updated-at">
+        Última modificación: {{ current.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+      </p>
+      @if (current.content) {
+        <p class="content">{{ current.content }}</p>
+      }
+    </article>
+
+    <!-- Componentes de foto y ubicación (Persona 2 y Persona 3) -->
+    <!--
+    <app-note-photo [note]="current" />
+    <app-note-location [note]="current" />
+    -->
   } @else {
     <p>Nota no encontrada.</p>
   }
-  <p>Marcador: foto, botón para abrir en mapas y recordatorio de la nota.</p>
 </ion-content>
