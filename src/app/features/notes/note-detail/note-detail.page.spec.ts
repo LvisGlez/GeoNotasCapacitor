@@ -8,6 +8,7 @@ import {
 } from '@ionic/angular';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createNote, type Note } from '../../../domain/models/note';
+import { GetPhotoUrlUseCase } from '../../../domain/use-cases/get-photo-url.use-case';
 import { NotesStore } from '../state/notes.store';
 import { NoteDetailPage } from './note-detail.page';
 
@@ -57,6 +58,7 @@ describe('NoteDetailPage', () => {
         provideRouter([]),
         { provide: NotesStore, useValue: fakeStore },
         { provide: AlertController, useValue: alertControllerMock },
+        { provide: GetPhotoUrlUseCase, useValue: { execute: vi.fn() } },
       ],
     }).compileComponents();
 
