@@ -15,6 +15,7 @@ import {
   IonToolbar,
 } from '@ionic/angular';
 import { createNote, type Note } from '../../../domain/models/note';
+import { NotePhotoFieldComponent } from '../../../shared/components/note-photo-field/note-photo-field.component';
 import { NotesStore } from '../state/notes.store';
 
 @Component({
@@ -32,6 +33,7 @@ import { NotesStore } from '../state/notes.store';
     IonInput,
     IonTextarea,
     IonText,
+    NotePhotoFieldComponent,
   ],
   templateUrl: './note-editor.page.html',
 })

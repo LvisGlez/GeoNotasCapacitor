@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Camera } from '@capacitor/camera';
+import { Camera, CameraErrorCode } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 
@@ -34,6 +34,27 @@ export class CameraService {
     const { data } = await Filesystem.readFile({ path, directory: Directory.Data });
     return typeof data === 'string' ? `data:image/jpeg;base64,${data}` : URL.createObjectURL(data);
   }
+}
+
+/** Traduce un error de la cámara a un mensaje en español para el usuario. */
+export function toCameraErrorMessage(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
+  const message = error instanceof Error ? error.message.toLowerCase() : '';
+  if (code === CameraErrorCode.TakePhotoCancelled || message.includes('cancel')) {
+    return 'No se tomó ninguna foto.';
+  }
+  if (
+    code === CameraErrorCode.CameraPermissionDenied ||
+    message.includes('denied') ||
+    message.includes('permission')
+  ) {
+    return 'Permite el acceso a la cámara en Ajustes.';
+  }
+  if (code === CameraErrorCode.NoCameraAvailable) {
+    return 'Este dispositivo no tiene cámara.';
+  }
+  return 'No se pudo tomar la foto. Intenta de nuevo.';
 }
 
 /** Convierte un Blob en texto base64 sin el prefijo data:. */
