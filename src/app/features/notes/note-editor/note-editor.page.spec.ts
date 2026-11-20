@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular';
@@ -8,11 +9,11 @@ import { NoteEditorPage } from './note-editor.page';
 
 class FakeNotesStore {
   readonly savedNotes: Note[] = [];
-  readonly notesList: Note[] = [];
+  readonly notes = signal<Note[]>([]);
 
-  /** Busca una nota por id dentro de la lista de prueba. */
+  /** Busca una nota por id dentro de la lista de prueba, igual que el store real. */
   findById(id: string): Note | undefined {
-    return this.notesList.find((n) => n.id === id);
+    return this.notes().find((n) => n.id === id);
   }
 
   /** Guarda la nota en la lista de guardadas y la retorna. */
@@ -64,7 +65,7 @@ describe('NoteEditorPage', () => {
       title: 'Nota existente',
       content: 'Contenido original',
     };
-    fakeStore.notesList.push(existingNote);
+    fakeStore.notes.set([existingNote]);
 
     const fixture = TestBed.createComponent(NoteEditorPage);
     fixture.componentRef.setInput('id', 'nota-123');
@@ -75,6 +76,58 @@ describe('NoteEditorPage', () => {
     expect(component.draft().id).toBe('nota-123');
     expect(component.draft().title).toBe('Nota existente');
     expect(component.draft().content).toBe('Contenido original');
+  });
+
+  it('carga la nota cuando el store la entrega después de abrir el editor', async () => {
+    const fixture = TestBed.createComponent(NoteEditorPage);
+    fixture.componentRef.setInput('id', 'nota-tarde');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.textContent).toContain('Nota no encontrada.');
+
+    fakeStore.notes.set([
+      { ...createNote('nota-tarde'), title: 'Título guardado', content: 'Contenido guardado' },
+    ]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    expect(component.draft().id).toBe('nota-tarde');
+    expect(component.draft().title).toBe('Título guardado');
+    expect(component.draft().content).toBe('Contenido guardado');
+    expect(element.textContent).not.toContain('Nota no encontrada.');
+  });
+
+  it('no reemplaza lo que el usuario escribe cuando el store cambia', async () => {
+    fakeStore.notes.set([{ ...createNote('nota-1'), title: 'Original' }]);
+    const fixture = TestBed.createComponent(NoteEditorPage);
+    fixture.componentRef.setInput('id', 'nota-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.patch({ title: 'Editado' });
+    fakeStore.notes.set([{ ...createNote('nota-1'), title: 'Desde la sincronización' }]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.draft().title).toBe('Editado');
+  });
+
+  it('no guarda si la nota a editar no se ha encontrado', async () => {
+    const fixture = TestBed.createComponent(NoteEditorPage);
+    fixture.componentRef.setInput('id', 'inexistente');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const component = fixture.componentInstance;
+    component.patch({ title: 'Título nuevo' });
+    await component.save();
+
+    expect(fakeStore.savedNotes).toHaveLength(0);
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('actualiza campos del borrador con patch()', async () => {

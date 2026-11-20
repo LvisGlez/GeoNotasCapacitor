@@ -125,7 +125,7 @@ describe('NoteDetailPage', () => {
     expect(deleteButton).toBeDefined();
 
     if (typeof deleteButton?.handler === 'function') {
-      await deleteButton.handler();
+      await deleteButton.handler(undefined);
     }
 
     expect(fakeStore.removedIds).toEqual(['n3']);
