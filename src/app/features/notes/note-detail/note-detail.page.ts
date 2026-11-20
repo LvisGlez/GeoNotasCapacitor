@@ -12,6 +12,7 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/angular';
+import { NotePhotoComponent } from '../../../shared/components/note-photo/note-photo.component';
 import { NotesStore } from '../state/notes.store';
 
 @Component({
@@ -27,6 +28,7 @@ import { NotesStore } from '../state/notes.store';
     IonButton,
     IonTitle,
     IonContent,
+    NotePhotoComponent,
   ],
   templateUrl: './note-detail.page.html',
   styles: `
