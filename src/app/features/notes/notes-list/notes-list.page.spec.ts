@@ -1,7 +1,12 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { provideIonicAngular, type RefresherCustomEvent, ToastController } from '@ionic/angular';
+import { provideRouter, Router } from '@angular/router';
+import {
+  AlertController,
+  provideIonicAngular,
+  type RefresherCustomEvent,
+  ToastController,
+} from '@ionic/angular';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
 import type { Note, NoteFilter } from '../../../domain/models/note';
@@ -16,6 +21,18 @@ class FakeNotesStore {
   readonly lastError = signal<string | null>(null);
   readonly sync = vi.fn(() => Promise.resolve());
   readonly updateFilter = vi.fn();
+  readonly hasPendingChanges = vi.fn(() => Promise.resolve(false));
+  readonly clearLocalData = vi.fn(() => Promise.resolve());
+}
+
+class FakeAlertController {
+  role: 'cancel' | 'destructive' = 'cancel';
+  readonly create = vi.fn(() =>
+    Promise.resolve({
+      present: () => Promise.resolve(),
+      onDidDismiss: () => Promise.resolve({ role: this.role }),
+    }),
+  );
 }
 
 class FakeToastController {
@@ -30,10 +47,14 @@ class FakeToastController {
 describe('NotesListPage', () => {
   let store: FakeNotesStore;
   let toasts: FakeToastController;
+  let alerts: FakeAlertController;
+  let auth: { signOut: ReturnType<typeof vi.fn<() => Promise<void>>> };
 
   beforeEach(async () => {
     store = new FakeNotesStore();
     toasts = new FakeToastController();
+    alerts = new FakeAlertController();
+    auth = { signOut: vi.fn(() => Promise.resolve()) };
 
     await TestBed.configureTestingModule({
       imports: [NotesListPage],
@@ -42,7 +63,8 @@ describe('NotesListPage', () => {
         provideRouter([]),
         { provide: NotesStore, useValue: store },
         { provide: ToastController, useValue: toasts },
-        { provide: AuthService, useValue: { signOut: vi.fn() } },
+        { provide: AlertController, useValue: alerts },
+        { provide: AuthService, useValue: auth },
       ],
     }).compileComponents();
   });
@@ -117,5 +139,69 @@ describe('NotesListPage', () => {
 
     toasts.lastOptions?.buttons[0].handler();
     expect(store.sync).toHaveBeenCalled();
+  });
+
+  describe('signOut', () => {
+    /** Crea la página y espía la navegación. */
+    async function renderWithRouter() {
+      const fixture = await render();
+      const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      return { page: fixture.componentInstance, navigate };
+    }
+
+    it('sincroniza, borra los datos locales y cierra la sesión si no hay pendientes', async () => {
+      const { page, navigate } = await renderWithRouter();
+
+      await page.signOut();
+
+      expect(store.sync).toHaveBeenCalled();
+      expect(alerts.create).not.toHaveBeenCalled();
+      expect(store.clearLocalData).toHaveBeenCalled();
+      expect(auth.signOut).toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith('/login', { replaceUrl: true });
+      expect(store.sync.mock.invocationCallOrder[0]).toBeLessThan(
+        store.clearLocalData.mock.invocationCallOrder[0],
+      );
+      expect(store.clearLocalData.mock.invocationCallOrder[0]).toBeLessThan(
+        auth.signOut.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('no cierra la sesión si hay pendientes y el usuario cancela', async () => {
+      store.hasPendingChanges.mockResolvedValue(true);
+      alerts.role = 'cancel';
+      const { page, navigate } = await renderWithRouter();
+
+      await page.signOut();
+
+      expect(alerts.create).toHaveBeenCalled();
+      expect(store.clearLocalData).not.toHaveBeenCalled();
+      expect(auth.signOut).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(page.signingOut()).toBe(false);
+    });
+
+    it('cierra la sesión si hay pendientes y el usuario confirma', async () => {
+      store.hasPendingChanges.mockResolvedValue(true);
+      alerts.role = 'destructive';
+      const { page } = await renderWithRouter();
+
+      await page.signOut();
+
+      expect(store.clearLocalData).toHaveBeenCalled();
+      expect(auth.signOut).toHaveBeenCalled();
+    });
+
+    it('avisa si no se pudo cerrar la sesión', async () => {
+      auth.signOut.mockRejectedValue(new Error('Failed to fetch'));
+      const { page, navigate } = await renderWithRouter();
+
+      await page.signOut();
+
+      expect(navigate).not.toHaveBeenCalled();
+      expect(toasts.create).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'No se pudo cerrar la sesión. Intenta de nuevo.' }),
+      );
+    });
   });
 });

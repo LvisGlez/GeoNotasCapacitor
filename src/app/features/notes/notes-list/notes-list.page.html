@@ -9,7 +9,7 @@
       >
         <ion-icon slot="icon-only" name="sync-outline" />
       </ion-button>
-      <ion-button aria-label="Cerrar sesión" (click)="signOut()">
+      <ion-button aria-label="Cerrar sesión" [disabled]="signingOut()" (click)="signOut()">
         <ion-icon slot="icon-only" name="log-out-outline" />
       </ion-button>
     </ion-buttons>
