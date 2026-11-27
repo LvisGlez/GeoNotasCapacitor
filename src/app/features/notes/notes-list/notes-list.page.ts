@@ -4,12 +4,14 @@ import {
   AlertController,
   IonButton,
   IonButtons,
+  IonChip,
   IonContent,
   IonFab,
   IonFabButton,
   IonHeader,
   IonIcon,
   IonItem,
+  IonLabel,
   IonList,
   IonNote,
   IonProgressBar,
@@ -23,10 +25,21 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, logOutOutline, syncOutline } from 'ionicons/icons';
+import {
+  add,
+  alarmOutline,
+  cameraOutline,
+  locationOutline,
+  logOutOutline,
+  syncOutline,
+} from 'ionicons/icons';
 import { AuthService } from '../../../core/auth/auth.service';
+import type { NoteFilter } from '../../../domain/models/note';
 import { NoteCardComponent } from '../../../shared/components/note-card/note-card.component';
 import { NotesStore } from '../state/notes.store';
+
+/** Filtros que se activan con un chip. */
+export type FilterKey = keyof Omit<NoteFilter, 'query'>;
 
 @Component({
   selector: 'app-notes-list',
@@ -50,8 +63,26 @@ import { NotesStore } from '../state/notes.store';
     IonRefresher,
     IonRefresherContent,
     NoteCardComponent,
+    IonChip,
+    IonLabel,
   ],
   templateUrl: './notes-list.page.html',
+  styles: `
+    .filters {
+      --padding-start: 8px;
+      --padding-end: 8px;
+      --min-height: 44px;
+    }
+    .empty-state p,
+    .no-results p {
+      margin: 4px 0;
+      color: var(--ion-color-medium);
+    }
+    .no-results p:first-child {
+      font-weight: 600;
+      color: var(--ion-text-color);
+    }
+  `,
 })
 export class NotesListPage {
   private readonly auth = inject(AuthService);
@@ -63,10 +94,25 @@ export class NotesListPage {
 
   /** Registra los iconos y avisa con un toast cuando falla la sincronización. */
   constructor() {
-    addIcons({ add, logOutOutline, syncOutline });
+    addIcons({ add, alarmOutline, cameraOutline, locationOutline, logOutOutline, syncOutline });
     effect(() => {
       const error = this.store.lastError();
       if (error) untracked(() => void this.showSyncError(error));
+    });
+  }
+
+  /** Activa o desactiva un filtro de foto, ubicación o recordatorio. */
+  toggleFilter(key: FilterKey): void {
+    this.store.updateFilter({ [key]: !this.store.filter()[key] });
+  }
+
+  /** Quita la búsqueda por texto y todos los filtros. */
+  clearFilters(): void {
+    this.store.updateFilter({
+      query: '',
+      withPhoto: false,
+      withLocation: false,
+      withReminder: false,
     });
   }
 

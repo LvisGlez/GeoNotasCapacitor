@@ -9,18 +9,21 @@ import {
 } from '@ionic/angular';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../core/auth/auth.service';
-import type { Note, NoteFilter } from '../../../domain/models/note';
+import { createNote, type Note, type NoteFilter } from '../../../domain/models/note';
 import { NotesStore } from '../state/notes.store';
 import { NotesListPage } from './notes-list.page';
 
 class FakeNotesStore {
+  readonly notes = signal<Note[]>([]);
   readonly visibleNotes = signal<Note[]>([]);
   readonly filter = signal<NoteFilter>({ query: '' });
   readonly isOnline = signal(true);
   readonly syncing = signal(false);
   readonly lastError = signal<string | null>(null);
   readonly sync = vi.fn(() => Promise.resolve());
-  readonly updateFilter = vi.fn();
+  readonly updateFilter = vi.fn((changes: Partial<NoteFilter>) =>
+    this.filter.update((current) => ({ ...current, ...changes })),
+  );
   readonly hasPendingChanges = vi.fn(() => Promise.resolve(false));
   readonly clearLocalData = vi.fn(() => Promise.resolve());
 }
@@ -202,6 +205,90 @@ describe('NotesListPage', () => {
       expect(toasts.create).toHaveBeenCalledWith(
         expect.objectContaining({ message: 'No se pudo cerrar la sesión. Intenta de nuevo.' }),
       );
+    });
+  });
+
+  describe('filtros', () => {
+    /** Devuelve el texto visible de la página. */
+    function text(fixture: ComponentFixture<NotesListPage>): string {
+      return (fixture.nativeElement as HTMLElement).textContent ?? '';
+    }
+
+    /** Vuelve a renderizar después de cambiar el estado. */
+    async function update(fixture: ComponentFixture<NotesListPage>): Promise<void> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+
+    it('muestra los chips Con foto, Con ubicación y Con recordatorio', async () => {
+      const fixture = await render();
+      const labels = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('ion-chip'),
+      ).map((chip) => chip.textContent?.trim());
+
+      expect(labels).toEqual(['Con foto', 'Con ubicación', 'Con recordatorio']);
+    });
+
+    it('activa y desactiva un filtro con toggleFilter', async () => {
+      const fixture = await render();
+      const page = fixture.componentInstance;
+
+      page.toggleFilter('withPhoto');
+      expect(store.updateFilter).toHaveBeenLastCalledWith({ withPhoto: true });
+      expect(store.filter().withPhoto).toBe(true);
+
+      page.toggleFilter('withPhoto');
+      expect(store.updateFilter).toHaveBeenLastCalledWith({ withPhoto: false });
+    });
+
+    it('activa el filtro al tocar su chip', async () => {
+      const fixture = await render();
+      const chips = (fixture.nativeElement as HTMLElement).querySelectorAll('ion-chip');
+
+      (chips[1] as HTMLElement).click();
+
+      expect(store.updateFilter).toHaveBeenCalledWith({ withLocation: true });
+    });
+
+    it('muestra el mensaje de lista vacía si no hay notas', async () => {
+      const fixture = await render();
+
+      expect(text(fixture)).toContain('Aún no tienes notas.');
+      expect(text(fixture)).not.toContain('Sin resultados');
+    });
+
+    it('muestra Sin resultados si hay notas pero ninguna cumple el filtro', async () => {
+      const fixture = await render();
+      store.notes.set([createNote('n1')]);
+      store.visibleNotes.set([]);
+      await update(fixture);
+
+      expect(text(fixture)).toContain('Sin resultados');
+      expect(text(fixture)).not.toContain('Aún no tienes notas.');
+    });
+
+    it('no muestra ningún mensaje si hay notas visibles', async () => {
+      const fixture = await render();
+      store.notes.set([createNote('n1')]);
+      store.visibleNotes.set([createNote('n1')]);
+      await update(fixture);
+
+      expect(text(fixture)).not.toContain('Sin resultados');
+      expect(text(fixture)).not.toContain('Aún no tienes notas.');
+    });
+
+    it('quita la búsqueda y todos los filtros', async () => {
+      const fixture = await render();
+      store.filter.set({ query: 'casa', withPhoto: true, withReminder: true });
+
+      fixture.componentInstance.clearFilters();
+
+      expect(store.filter()).toEqual({
+        query: '',
+        withPhoto: false,
+        withLocation: false,
+        withReminder: false,
+      });
     });
   });
 });
