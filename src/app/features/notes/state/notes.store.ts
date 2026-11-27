@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { NetworkService } from '../../../core/network/network.service';
 import { ReminderService } from '../../../device/reminder.service';
 import type { Note, NoteFilter } from '../../../domain/models/note';
+import { ClearLocalNotesUseCase } from '../../../domain/use-cases/clear-local-notes.use-case';
 import { DeleteNoteUseCase } from '../../../domain/use-cases/delete-note.use-case';
 import { ObserveNotesUseCase } from '../../../domain/use-cases/observe-notes.use-case';
 import { SaveNoteUseCase } from '../../../domain/use-cases/save-note.use-case';
@@ -17,6 +18,7 @@ export class NotesStore {
   private readonly saveNote = inject(SaveNoteUseCase);
   private readonly deleteNote = inject(DeleteNoteUseCase);
   private readonly syncNotes = inject(SyncNotesUseCase);
+  private readonly clearLocalNotes = inject(ClearLocalNotesUseCase);
   private readonly searchNotes = inject(SearchNotesUseCase);
   private readonly reminders = inject(ReminderService);
   private readonly network = inject(NetworkService);
@@ -80,6 +82,20 @@ export class NotesStore {
       this.syncing.set(false);
     }
     await this.rescheduleReminders();
+  }
+
+  /** Indica si quedan notas con cambios sin subir al servidor. */
+  async hasPendingChanges(): Promise<boolean> {
+    const notes = await firstValueFrom(this.observeNotes.execute());
+    return notes.some((note) => note.syncStatus === 'pending');
+  }
+
+  /** Borra las notas, fotos y recordatorios del dispositivo y reinicia los filtros. */
+  async clearLocalData(): Promise<void> {
+    await this.clearLocalNotes.execute();
+    await this.reminders.rescheduleAll([]);
+    this.filter.set({ query: '' });
+    this.lastError.set(null);
   }
 
   /** Reprograma los recordatorios con las notas recién sincronizadas, sin romper la sincronización. */
