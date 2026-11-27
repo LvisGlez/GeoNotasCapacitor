@@ -36,22 +36,34 @@ export class NoteRepositoryImpl extends NoteRepository {
     return this.local.markDeleted(id, Date.now());
   }
 
-  /** Sube las notas pendientes y descarga las del servidor. */
+  /** Sube las notas pendientes una por una, descarga las del servidor y avisa si alguna falló. */
   async sync(): Promise<SyncResult> {
     const userId = this.auth.requireUserId();
     const pending = await this.local.getPending();
+    let pushed = 0;
+    let failed = 0;
     for (const note of pending) {
-      await this.push(note, userId);
+      try {
+        await this.push(note, userId);
+        pushed++;
+      } catch (error) {
+        failed++;
+        console.warn(`No se pudo subir la nota ${note.id}`, error);
+      }
     }
     const remoteNotes = (await this.remote.fetchAll()).map(noteFromDto);
     await this.local.mergeRemote(remoteNotes);
-    return { pushed: pending.length, pulled: remoteNotes.length };
+    if (failed > 0) throw new Error(syncFailureMessage(failed));
+    return { pushed, pulled: remoteNotes.length };
   }
 
-  /** Sube una nota pendiente y su foto, y la marca como sincronizada. */
+  /** Sube una nota pendiente con su foto, o borra la foto si la nota se eliminó, y la marca como sincronizada. */
   private async push(note: Note, userId: string): Promise<void> {
     let photoPath = note.photoPath;
-    if (note.localPhotoPath && !photoPath) {
+    if (note.deleted) {
+      if (photoPath) await this.photos.remove(photoPath);
+      photoPath = null;
+    } else if (note.localPhotoPath && !photoPath) {
       photoPath = this.photos.buildPath(userId, note.id);
       await this.photos.upload(photoPath, await this.local.readPhoto(note.localPhotoPath));
     }
@@ -61,4 +73,11 @@ export class NoteRepositoryImpl extends NoteRepository {
     }
     await this.local.markSynced(note, photoPath);
   }
+}
+
+/** Arma el mensaje de error con el número de notas que no se pudieron subir. */
+export function syncFailureMessage(failed: number): string {
+  return failed === 1
+    ? '1 nota no se pudo sincronizar. Se reintentará más tarde.'
+    : `${failed} notas no se pudieron sincronizar. Se reintentará más tarde.`;
 }
