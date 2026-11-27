@@ -1,6 +1,7 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
+  AlertController,
   IonButton,
   IonButtons,
   IonContent,
@@ -56,7 +57,9 @@ export class NotesListPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toastCtrl = inject(ToastController);
+  private readonly alertCtrl = inject(AlertController);
   protected readonly store = inject(NotesStore);
+  readonly signingOut = signal(false);
 
   /** Registra los iconos y avisa con un toast cuando falla la sincronización. */
   constructor() {
@@ -89,9 +92,42 @@ export class NotesListPage {
     await toast.present();
   }
 
-  /** Cierra la sesión y vuelve al login. */
-  protected async signOut(): Promise<void> {
-    await this.auth.signOut();
-    await this.router.navigateByUrl('/login', { replaceUrl: true });
+  /** Sincroniza, confirma si se perderán cambios, borra los datos locales y cierra la sesión. */
+  async signOut(): Promise<void> {
+    if (this.signingOut()) return;
+    this.signingOut.set(true);
+    try {
+      await this.store.sync();
+      if ((await this.store.hasPendingChanges()) && !(await this.confirmDiscardPending())) return;
+      await this.store.clearLocalData();
+      await this.auth.signOut();
+      await this.router.navigateByUrl('/login', { replaceUrl: true });
+    } catch {
+      await this.showToast('No se pudo cerrar la sesión. Intenta de nuevo.');
+    } finally {
+      this.signingOut.set(false);
+    }
+  }
+
+  /** Pregunta si se cierra la sesión aunque se pierdan las notas sin sincronizar. */
+  private async confirmDiscardPending(): Promise<boolean> {
+    const alert = await this.alertCtrl.create({
+      header: 'Cambios sin sincronizar',
+      message:
+        'Hay notas que todavía no se subieron al servidor. Si cierras sesión ahora, se perderán.',
+      buttons: [
+        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Cerrar sesión', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    return role === 'destructive';
+  }
+
+  /** Muestra un mensaje breve en la parte inferior. */
+  private async showToast(message: string): Promise<void> {
+    const toast = await this.toastCtrl.create({ message, duration: 3000, position: 'bottom' });
+    await toast.present();
   }
 }

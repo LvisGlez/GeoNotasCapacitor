@@ -64,6 +64,16 @@ export class NoteLocalDataSource {
     });
   }
 
+  /** Vacía la tabla de notas y borra la carpeta de fotos del dispositivo. */
+  async clear(): Promise<void> {
+    await this.db.notes.clear();
+    try {
+      await Filesystem.rmdir({ path: 'photos', directory: Directory.Data, recursive: true });
+    } catch {
+      // La carpeta no existe si el usuario nunca tomó una foto.
+    }
+  }
+
   /** Lee una foto guardada en el dispositivo para subirla a Storage. */
   async readPhoto(path: string): Promise<Blob> {
     const { data } = await Filesystem.readFile({ path, directory: Directory.Data });

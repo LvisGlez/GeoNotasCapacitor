@@ -17,4 +17,7 @@ export abstract class NoteRepository {
 
   /** Sincroniza las notas del dispositivo con el servidor. */
   abstract sync(): Promise<SyncResult>;
+
+  /** Borra las notas y fotos guardadas en el dispositivo. */
+  abstract clearLocal(): Promise<void>;
 }

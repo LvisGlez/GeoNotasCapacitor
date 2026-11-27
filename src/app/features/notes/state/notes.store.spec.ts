@@ -6,6 +6,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { NetworkService } from '../../../core/network/network.service';
 import { ReminderService } from '../../../device/reminder.service';
 import { createNote, type Note, type SyncResult } from '../../../domain/models/note';
+import { ClearLocalNotesUseCase } from '../../../domain/use-cases/clear-local-notes.use-case';
 import { DeleteNoteUseCase } from '../../../domain/use-cases/delete-note.use-case';
 import { ObserveNotesUseCase } from '../../../domain/use-cases/observe-notes.use-case';
 import { SaveNoteUseCase } from '../../../domain/use-cases/save-note.use-case';
@@ -24,18 +25,21 @@ describe('NotesStore.sync', () => {
   let syncExecute: ReturnType<typeof vi.fn<() => Promise<SyncResult>>>;
   let reminders: FakeReminderService;
   let online: ReturnType<typeof signal<boolean>>;
+  let clearExecute: ReturnType<typeof vi.fn<() => Promise<void>>>;
 
   beforeEach(() => {
     localNotes = new BehaviorSubject<Note[]>([]);
     syncExecute = vi.fn<() => Promise<SyncResult>>();
     reminders = new FakeReminderService();
     online = signal(false);
+    clearExecute = vi.fn<() => Promise<void>>(() => Promise.resolve());
 
     TestBed.configureTestingModule({
       providers: [
         NotesStore,
         { provide: ObserveNotesUseCase, useValue: { execute: () => localNotes.asObservable() } },
         { provide: SyncNotesUseCase, useValue: { execute: syncExecute } },
+        { provide: ClearLocalNotesUseCase, useValue: { execute: clearExecute } },
         { provide: SaveNoteUseCase, useValue: { execute: vi.fn() } },
         { provide: DeleteNoteUseCase, useValue: { execute: vi.fn() } },
         { provide: SearchNotesUseCase, useValue: { execute: (notes: Note[]) => notes } },
@@ -92,5 +96,27 @@ describe('NotesStore.sync', () => {
 
     expect(syncExecute).not.toHaveBeenCalled();
     expect(reminders.rescheduleAll).not.toHaveBeenCalled();
+  });
+
+  it('indica si quedan notas pendientes de subir', async () => {
+    const store = TestBed.inject(NotesStore);
+    localNotes.next([{ ...createNote('n1'), syncStatus: 'synced' }]);
+    expect(await store.hasPendingChanges()).toBe(false);
+
+    localNotes.next([{ ...createNote('n1'), syncStatus: 'pending' }]);
+    expect(await store.hasPendingChanges()).toBe(true);
+  });
+
+  it('borra los datos locales, cancela los recordatorios y reinicia el filtro', async () => {
+    const store = TestBed.inject(NotesStore);
+    store.updateFilter({ query: 'compras', withPhoto: true });
+    store.lastError.set('error anterior');
+
+    await store.clearLocalData();
+
+    expect(clearExecute).toHaveBeenCalledTimes(1);
+    expect(reminders.rescheduleAll).toHaveBeenCalledWith([]);
+    expect(store.filter()).toEqual({ query: '' });
+    expect(store.lastError()).toBeNull();
   });
 });

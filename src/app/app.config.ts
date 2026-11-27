@@ -16,6 +16,7 @@ import { NoteRepositoryImpl } from './data/repositories/note.repository.impl';
 import { PhotoRepositoryImpl } from './data/repositories/photo.repository.impl';
 import { NoteRepository } from './domain/repositories/note.repository';
 import { PhotoRepository } from './domain/repositories/photo.repository';
+import { ClearLocalNotesUseCase } from './domain/use-cases/clear-local-notes.use-case';
 import { DeleteNoteUseCase } from './domain/use-cases/delete-note.use-case';
 import { GetPhotoUrlUseCase } from './domain/use-cases/get-photo-url.use-case';
 import { ObserveNotesUseCase } from './domain/use-cases/observe-notes.use-case';
@@ -50,6 +51,11 @@ const useCaseProviders: Provider[] = [
     provide: GetPhotoUrlUseCase,
     useFactory: (repository: PhotoRepository) => new GetPhotoUrlUseCase(repository),
     deps: [PhotoRepository],
+  },
+  {
+    provide: ClearLocalNotesUseCase,
+    useFactory: (repository: NoteRepository) => new ClearLocalNotesUseCase(repository),
+    deps: [NoteRepository],
   },
 ];
 
