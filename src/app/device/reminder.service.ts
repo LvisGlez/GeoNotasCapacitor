@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { LocalNotifications } from '@capacitor/local-notifications';
+import { type ActionPerformed, LocalNotifications } from '@capacitor/local-notifications';
 import type { Note } from '../domain/models/note';
 
 /** Facade: oculta LocalNotifications, sus permisos y sus ids numéricos. */
@@ -28,6 +28,14 @@ export class ReminderService {
     await LocalNotifications.cancel({ notifications: [{ id: this.toNotificationId(noteId) }] });
   }
 
+  /** Llama al handler con el id de la nota cada vez que el usuario toca una notificación. */
+  async onNotificationTap(handler: (noteId: string) => void): Promise<void> {
+    await LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+      const noteId = noteIdFromAction(action);
+      if (noteId) handler(noteId);
+    });
+  }
+
   /** Pide el permiso de notificaciones si todavía no se ha concedido. */
   private async ensurePermission(): Promise<boolean> {
     let { display } = await LocalNotifications.checkPermissions();
@@ -45,4 +53,10 @@ export class ReminderService {
     }
     return hash & 0x7fffffff;
   }
+}
+
+/** Extrae el id de la nota que viaja en extra.noteId, o null si no viene. */
+export function noteIdFromAction(action: ActionPerformed): string | null {
+  const noteId: unknown = action.notification?.extra?.noteId;
+  return typeof noteId === 'string' && noteId ? noteId : null;
 }
