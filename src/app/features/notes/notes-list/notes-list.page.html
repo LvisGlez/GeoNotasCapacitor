@@ -13,6 +13,9 @@
         <ion-icon slot="icon-only" name="log-out-outline" />
       </ion-button>
     </ion-buttons>
+    @if (store.syncing()) {
+      <ion-progress-bar type="indeterminate" color="light" aria-label="Sincronizando" />
+    }
   </ion-toolbar>
   <ion-toolbar>
     <ion-searchbar
@@ -24,6 +27,10 @@
 </ion-header>
 
 <ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content pullingText="Desliza para sincronizar" refreshingText="Sincronizando…" />
+  </ion-refresher>
+
   @if (!store.isOnline()) {
     <ion-note class="ion-padding" color="warning">
       Sin conexión: los cambios se guardan en el dispositivo.
