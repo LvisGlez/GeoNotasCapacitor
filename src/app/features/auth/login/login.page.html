@@ -12,6 +12,10 @@
         labelPlacement="stacked"
         type="email"
         autocomplete="email"
+        inputmode="email"
+        errorText="Escribe un correo válido."
+        [class.ion-invalid]="!!emailError()"
+        [class.ion-touched]="!!emailError()"
         [value]="email()"
         (ionInput)="email.set($event.detail.value ?? '')"
       />
@@ -22,20 +26,23 @@
         labelPlacement="stacked"
         type="password"
         autocomplete="current-password"
+        errorText="La contraseña debe tener al menos 6 caracteres."
+        [class.ion-invalid]="!!passwordError()"
+        [class.ion-touched]="!!passwordError()"
         [value]="password()"
         (ionInput)="password.set($event.detail.value ?? '')"
       />
     </ion-item>
   </ion-list>
 
-  @if (message() ?? auth.googleError(); as text) {
+  @if (message() ?? googleMessage(); as text) {
     <ion-text color="medium">
       <p>{{ text }}</p>
     </ion-text>
   }
 
-  <ion-button expand="block" [disabled]="busy()" (click)="signIn()">Entrar</ion-button>
-  <ion-button expand="block" fill="outline" [disabled]="busy()" (click)="signUp()">
+  <ion-button expand="block" [disabled]="!canSubmit()" (click)="signIn()">Entrar</ion-button>
+  <ion-button expand="block" fill="outline" [disabled]="!canSubmit()" (click)="signUp()">
     Crear cuenta
   </ion-button>
   <ion-button expand="block" fill="clear" [disabled]="busy()" (click)="signInWithGoogle()">
