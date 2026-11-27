@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { NetworkService } from '../../../core/network/network.service';
 import { ReminderService } from '../../../device/reminder.service';
@@ -21,7 +22,9 @@ export class NotesStore {
   private readonly network = inject(NetworkService);
   private readonly auth = inject(AuthService);
 
-  readonly notes = toSignal(inject(ObserveNotesUseCase).execute(), { initialValue: [] });
+  private readonly observeNotes = inject(ObserveNotesUseCase);
+
+  readonly notes = toSignal(this.observeNotes.execute(), { initialValue: [] });
   readonly filter = signal<NoteFilter>({ query: '' });
   readonly visibleNotes = computed(() => this.searchNotes.execute(this.notes(), this.filter()));
   readonly isOnline = this.network.isOnline;
@@ -64,7 +67,7 @@ export class NotesStore {
     await this.deleteNote.execute(id);
   }
 
-  /** Sincroniza con Supabase si hay conexión y no hay otra sincronización en curso. */
+  /** Sincroniza con Supabase si hay conexión y luego reprograma los recordatorios. */
   async sync(): Promise<void> {
     if (this.syncing() || !this.network.isOnline()) return;
     this.syncing.set(true);
@@ -75,6 +78,17 @@ export class NotesStore {
       this.lastError.set(error instanceof Error ? error.message : String(error));
     } finally {
       this.syncing.set(false);
+    }
+    await this.rescheduleReminders();
+  }
+
+  /** Reprograma los recordatorios con las notas recién sincronizadas, sin romper la sincronización. */
+  private async rescheduleReminders(): Promise<void> {
+    try {
+      const notes = await firstValueFrom(this.observeNotes.execute());
+      await this.reminders.rescheduleAll(notes);
+    } catch (error) {
+      console.warn('No se pudieron reprogramar los recordatorios', error);
     }
   }
 }
