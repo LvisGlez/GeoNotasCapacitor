@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { ReminderService } from './device/reminder.service';
 
 @Component({
   selector: 'app-root',
@@ -10,4 +12,14 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
     </ion-app>
   `,
 })
-export class App {}
+export class App {
+  private readonly reminders = inject(ReminderService);
+  private readonly router = inject(Router);
+
+  /** Abre el detalle de la nota cuando el usuario toca su recordatorio. */
+  constructor() {
+    void this.reminders.onNotificationTap((noteId) => {
+      void this.router.navigate(['/notes', noteId]);
+    });
+  }
+}
