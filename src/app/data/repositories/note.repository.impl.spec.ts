@@ -15,6 +15,10 @@ const USER_ID = 'user-1';
 class FakeLocalDataSource {
   readonly notes = new Map<string, Note>();
   readonly readPhoto = vi.fn((path: string) => Promise.resolve(new Blob([path])));
+  readonly clear = vi.fn(() => {
+    this.notes.clear();
+    return Promise.resolve();
+  });
 
   /** Devuelve las notas con cambios sin sincronizar. */
   getPending(): Promise<Note[]> {
@@ -234,6 +238,27 @@ describe('NoteRepositoryImpl.sync', () => {
 
     expect(local.notes.get('n1')?.syncStatus).toBe('pending');
     expect(remote.rows.has('n1')).toBe(false);
+  });
+});
+
+describe('NoteRepositoryImpl.clearLocal', () => {
+  it('vacía la base local', async () => {
+    const local = new FakeLocalDataSource();
+    local.notes.set('n1', createNote('n1'));
+    TestBed.configureTestingModule({
+      providers: [
+        NoteRepositoryImpl,
+        { provide: NoteLocalDataSource, useValue: local },
+        { provide: NoteRemoteDataSource, useValue: new FakeRemoteDataSource() },
+        { provide: PhotoStorageDataSource, useValue: new FakePhotoStorageDataSource() },
+        { provide: AuthService, useValue: { requireUserId: () => USER_ID, user: () => null } },
+      ],
+    });
+
+    await TestBed.inject(NoteRepositoryImpl).clearLocal();
+
+    expect(local.clear).toHaveBeenCalledTimes(1);
+    expect(local.notes.size).toBe(0);
   });
 });
 

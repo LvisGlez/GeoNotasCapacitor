@@ -31,6 +31,11 @@ class FakeNoteRepository extends NoteRepository {
   sync(): Promise<SyncResult> {
     return Promise.resolve({ pushed: 0, pulled: 0 });
   }
+
+  /** No hace nada; el caso de uso probado no borra los datos locales. */
+  clearLocal(): Promise<void> {
+    return Promise.resolve();
+  }
 }
 
 describe('SaveNoteUseCase', () => {

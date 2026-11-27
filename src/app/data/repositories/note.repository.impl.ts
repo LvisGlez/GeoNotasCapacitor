@@ -36,6 +36,11 @@ export class NoteRepositoryImpl extends NoteRepository {
     return this.local.markDeleted(id, Date.now());
   }
 
+  /** Borra las notas y fotos del dispositivo. */
+  clearLocal(): Promise<void> {
+    return this.local.clear();
+  }
+
   /** Sube las notas pendientes una por una, descarga las del servidor y avisa si alguna falló. */
   async sync(): Promise<SyncResult> {
     const userId = this.auth.requireUserId();
