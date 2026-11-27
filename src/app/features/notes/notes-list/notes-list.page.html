@@ -24,6 +24,35 @@
       (ionInput)="store.updateFilter({ query: $event.detail.value ?? '' })"
     />
   </ion-toolbar>
+  <ion-toolbar class="filters">
+    <ion-chip
+      [outline]="!store.filter().withPhoto"
+      color="primary"
+      [attr.aria-pressed]="!!store.filter().withPhoto"
+      (click)="toggleFilter('withPhoto')"
+    >
+      <ion-icon name="camera-outline" />
+      <ion-label>Con foto</ion-label>
+    </ion-chip>
+    <ion-chip
+      [outline]="!store.filter().withLocation"
+      color="primary"
+      [attr.aria-pressed]="!!store.filter().withLocation"
+      (click)="toggleFilter('withLocation')"
+    >
+      <ion-icon name="location-outline" />
+      <ion-label>Con ubicación</ion-label>
+    </ion-chip>
+    <ion-chip
+      [outline]="!store.filter().withReminder"
+      color="primary"
+      [attr.aria-pressed]="!!store.filter().withReminder"
+      (click)="toggleFilter('withReminder')"
+    >
+      <ion-icon name="alarm-outline" />
+      <ion-label>Con recordatorio</ion-label>
+    </ion-chip>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content>
@@ -42,10 +71,23 @@
       <ion-item [routerLink]="['/notes', note.id]">
         <app-note-card [note]="note" />
       </ion-item>
-    } @empty {
-      <ion-item lines="none">Marcador: aquí aparecerán tus notas.</ion-item>
     }
   </ion-list>
+
+  @if (store.visibleNotes().length === 0) {
+    @if (store.notes().length === 0) {
+      <div class="empty-state ion-padding ion-text-center">
+        <p>Aún no tienes notas.</p>
+        <p>Toca + para crear la primera.</p>
+      </div>
+    } @else {
+      <div class="no-results ion-padding ion-text-center">
+        <p>Sin resultados</p>
+        <p>Ninguna nota coincide con la búsqueda o los filtros.</p>
+        <ion-button fill="outline" (click)="clearFilters()">Quitar filtros</ion-button>
+      </div>
+    }
+  }
 
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button aria-label="Nueva nota" routerLink="/notes/new">
