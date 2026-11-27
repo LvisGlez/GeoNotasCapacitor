@@ -16,6 +16,7 @@ import {
 } from '@ionic/angular';
 import { createNote, type Note } from '../../../domain/models/note';
 import { NoteLocationFieldComponent } from '../../../shared/components/note-location-field/note-location-field.component';
+import { NoteReminderFieldComponent } from '../../../shared/components/note-reminder-field/note-reminder-field.component';
 import { NotePhotoFieldComponent } from '../../../shared/components/note-photo-field/note-photo-field.component';
 import { NotesStore } from '../state/notes.store';
 
@@ -36,6 +37,7 @@ import { NotesStore } from '../state/notes.store';
     IonText,
     NotePhotoFieldComponent,
     NoteLocationFieldComponent,
+    NoteReminderFieldComponent,
   ],
   templateUrl: './note-editor.page.html',
 })

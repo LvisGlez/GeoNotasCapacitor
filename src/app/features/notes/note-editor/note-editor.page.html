@@ -47,9 +47,7 @@
     <!-- Componentes de foto, ubicación y recordatorio (Persona 2 y Persona 3) -->
     <app-note-photo-field [note]="draft()" (changed)="patch($event)" />
     <app-note-location-field [note]="draft()" (changed)="patch($event)" />
-    <!--
     <app-note-reminder-field [note]="draft()" (changed)="patch($event)" />
-    -->
 
     <div class="ion-padding-top">
       <ion-button expand="block" (click)="save()">Guardar</ion-button>
