@@ -72,4 +72,38 @@ describe('NoteLocationComponent', () => {
 
     expect(maps.open).not.toHaveBeenCalled();
   });
+
+  it('muestra la vista previa del mapa y la abre en mapas al tocarla', async () => {
+    const maps = { open: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [provideIonicAngular(), { provide: MapsLauncherService, useValue: maps }],
+    });
+    const fixture = TestBed.createComponent(NoteLocationComponent);
+    fixture.componentRef.setInput('note', {
+      ...createNote('n1'),
+      title: 'Parcela norte',
+      latitude: 19.4,
+      longitude: -99.1,
+    });
+    await fixture.whenStable();
+
+    const map = (fixture.nativeElement as HTMLElement).querySelector('app-map-preview button');
+    (map as HTMLElement).click();
+
+    expect(maps.open).toHaveBeenCalledWith({ latitude: 19.4, longitude: -99.1 }, 'Parcela norte');
+  });
+
+  it('no muestra el mapa si la nota no tiene ubicación', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideIonicAngular(),
+        { provide: MapsLauncherService, useValue: { open: vi.fn() } },
+      ],
+    });
+    const fixture = TestBed.createComponent(NoteLocationComponent);
+    fixture.componentRef.setInput('note', createNote('n1'));
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-map-preview')).toBeNull();
+  });
 });
