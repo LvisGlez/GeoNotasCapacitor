@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -33,13 +33,21 @@ export class NotesStore {
   readonly syncing = signal(false);
   readonly lastError = signal<string | null>(null);
 
-  /** Sincroniza automáticamente al recuperar la conexión con la sesión iniciada. */
+  private resyncRequested = false;
+
+  /** Sincroniza sola al recuperar la conexión con la sesión iniciada y al volver a la app. */
   constructor() {
     effect(() => {
       if (this.network.isOnline() && this.auth.isAuthenticated()) {
         untracked(() => void this.sync());
       }
     });
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') this.requestSync();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    inject(DestroyRef).onDestroy(() => document.removeEventListener('visibilitychange', onVisible));
   }
 
   /** Busca una nota por id en el estado actual. */
@@ -52,7 +60,7 @@ export class NotesStore {
     this.filter.update((current) => ({ ...current, ...changes }));
   }
 
-  /** Guarda la nota y programa o cancela su recordatorio. */
+  /** Guarda la nota, programa o cancela su recordatorio y la sube en segundo plano. */
   async save(note: Note): Promise<Note> {
     const saved = await this.saveNote.execute(note);
     if (saved.reminderAt !== null && saved.reminderAt > Date.now()) {
@@ -60,13 +68,25 @@ export class NotesStore {
     } else {
       await this.reminders.cancel(saved.id);
     }
+    this.requestSync();
     return saved;
   }
 
-  /** Elimina la nota y cancela su recordatorio. */
+  /** Elimina la nota, cancela su recordatorio y sube el borrado en segundo plano. */
   async remove(id: string): Promise<void> {
     await this.reminders.cancel(id);
     await this.deleteNote.execute(id);
+    this.requestSync();
+  }
+
+  /** Pide una sincronización en segundo plano; si ya hay una en curso, repite al terminar. */
+  requestSync(): void {
+    if (!this.network.isOnline() || !this.auth.isAuthenticated()) return;
+    if (this.syncing()) {
+      this.resyncRequested = true;
+      return;
+    }
+    void this.sync();
   }
 
   /** Sincroniza con Supabase si hay conexión y luego reprograma los recordatorios. */
@@ -82,6 +102,10 @@ export class NotesStore {
       this.syncing.set(false);
     }
     await this.rescheduleReminders();
+    if (this.resyncRequested) {
+      this.resyncRequested = false;
+      await this.sync();
+    }
   }
 
   /** Indica si quedan notas con cambios sin subir al servidor. */
