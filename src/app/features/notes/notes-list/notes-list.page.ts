@@ -33,6 +33,7 @@ import { PermissionsService } from '../../../core/permissions/permissions.servic
 import { NoteCardComponent } from '../../../shared/components/note-card/note-card.component';
 import { OfflineBannerComponent } from '../../../shared/components/offline-banner/offline-banner.component';
 import { PermissionsBannerComponent } from '../../../shared/components/permissions-banner/permissions-banner.component';
+import { UpdateBannerComponent } from '../../../shared/components/update-banner/update-banner.component';
 import { NotesStore } from '../state/notes.store';
 import { describeSyncError } from '../state/sync-error';
 
@@ -56,6 +57,7 @@ import { describeSyncError } from '../state/sync-error';
     NoteCardComponent,
     OfflineBannerComponent,
     PermissionsBannerComponent,
+    UpdateBannerComponent,
   ],
   templateUrl: './notes-list.page.html',
   styleUrl: './notes-list.page.scss',

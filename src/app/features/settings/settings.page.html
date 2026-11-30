@@ -158,6 +158,34 @@
           }
         }
       </section>
+
+      <section class="permission" aria-labelledby="updates-title">
+        <div class="permission-header">
+          <ion-icon name="refresh-outline" aria-hidden="true" />
+          <div class="permission-text">
+            <h2 id="updates-title">Actualizaciones</h2>
+            <p>Mantén GeoNotas con los últimos cambios.</p>
+          </div>
+          <span class="status" [class]="updateStatus().tone">{{ updateStatus().label }}</span>
+        </div>
+        @if (updates.available()) {
+          <p class="help">
+            Hay una nueva versión descargada. Reinicia la app para aplicar los cambios.
+          </p>
+          <ion-button (click)="updates.applyUpdate()">Reiniciar ahora</ion-button>
+        } @else if (updates.isEnabled) {
+          <ion-button fill="outline" [disabled]="updates.checking()" (click)="checkForUpdates()">
+            {{ updates.checking() ? 'Buscando...' : 'Buscar actualización' }}
+          </ion-button>
+        } @else {
+          <p class="help">
+            Las actualizaciones automáticas se activan al usar la versión publicada.
+          </p>
+        }
+        @if (updateMessage(); as text) {
+          <p class="help" role="status">{{ text }}</p>
+        }
+      </section>
     }
   </div>
 </ion-content>

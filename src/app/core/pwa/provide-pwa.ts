@@ -18,7 +18,8 @@ export function providePwa(): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
-      registrationStrategy: 'registerWhenStable:30000',
+      registrationStrategy: 'registerImmediately',
+      updateViaCache: 'none',
     }),
     WebReminderService,
     { provide: ReminderService, useExisting: WebReminderService },
