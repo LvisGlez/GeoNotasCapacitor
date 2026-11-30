@@ -120,3 +120,118 @@ describe('NotesStore.sync', () => {
     expect(store.lastError()).toBeNull();
   });
 });
+
+describe('NotesStore: sincronización automática', () => {
+  let syncExecute: ReturnType<typeof vi.fn<() => Promise<SyncResult>>>;
+  let saveExecute: ReturnType<typeof vi.fn<(note: Note) => Promise<Note>>>;
+  let deleteExecute: ReturnType<typeof vi.fn<(id: string) => Promise<void>>>;
+  let online: ReturnType<typeof signal<boolean>>;
+  let authenticated: ReturnType<typeof signal<boolean>>;
+
+  beforeEach(() => {
+    syncExecute = vi.fn<() => Promise<SyncResult>>(() => Promise.resolve({ pushed: 1, pulled: 0 }));
+    saveExecute = vi.fn<(note: Note) => Promise<Note>>((note) => Promise.resolve(note));
+    deleteExecute = vi.fn<(id: string) => Promise<void>>(() => Promise.resolve());
+    online = signal(true);
+    authenticated = signal(true);
+
+    TestBed.configureTestingModule({
+      providers: [
+        NotesStore,
+        { provide: ObserveNotesUseCase, useValue: { execute: () => new BehaviorSubject([]) } },
+        { provide: SyncNotesUseCase, useValue: { execute: syncExecute } },
+        { provide: ClearLocalNotesUseCase, useValue: { execute: vi.fn() } },
+        { provide: SaveNoteUseCase, useValue: { execute: saveExecute } },
+        { provide: DeleteNoteUseCase, useValue: { execute: deleteExecute } },
+        { provide: SearchNotesUseCase, useValue: { execute: (notes: Note[]) => notes } },
+        { provide: ReminderService, useValue: new FakeReminderService() },
+        { provide: NetworkService, useValue: { isOnline: online } },
+        { provide: AuthService, useValue: { isAuthenticated: authenticated } },
+      ],
+    });
+  });
+
+  /** Espera a que terminen las promesas pendientes. */
+  async function settle(): Promise<void> {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  }
+
+  it('sube la nota en segundo plano al guardarla', async () => {
+    const store = TestBed.inject(NotesStore);
+
+    await store.save(createNote('n1'));
+    await settle();
+
+    expect(syncExecute).toHaveBeenCalledTimes(1);
+  });
+
+  it('sube el borrado en segundo plano al eliminar una nota', async () => {
+    const store = TestBed.inject(NotesStore);
+
+    await store.remove('n1');
+    await settle();
+
+    expect(deleteExecute).toHaveBeenCalledWith('n1');
+    expect(syncExecute).toHaveBeenCalledTimes(1);
+  });
+
+  it('no intenta sincronizar sin conexión; la nota queda pendiente para después', async () => {
+    online.set(false);
+    const store = TestBed.inject(NotesStore);
+
+    await store.save(createNote('n1'));
+    await settle();
+
+    expect(syncExecute).not.toHaveBeenCalled();
+  });
+
+  it('no intenta sincronizar sin sesión', async () => {
+    authenticated.set(false);
+    const store = TestBed.inject(NotesStore);
+
+    await store.save(createNote('n1'));
+    await settle();
+
+    expect(syncExecute).not.toHaveBeenCalled();
+  });
+
+  it('si ya hay una sincronización en curso, vuelve a sincronizar al terminar', async () => {
+    let finishFirst!: () => void;
+    syncExecute.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finishFirst = () => resolve({ pushed: 0, pulled: 0 });
+        }),
+    );
+    const store = TestBed.inject(NotesStore);
+    const first = store.sync();
+
+    await store.save(createNote('n1'));
+    expect(syncExecute).toHaveBeenCalledTimes(1);
+
+    finishFirst();
+    await first;
+
+    expect(syncExecute).toHaveBeenCalledTimes(2);
+  });
+
+  it('sincroniza al volver a la app', async () => {
+    TestBed.inject(NotesStore);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+
+    expect(syncExecute).toHaveBeenCalledTimes(1);
+  });
+
+  it('no sincroniza cuando la app pasa a segundo plano', async () => {
+    TestBed.inject(NotesStore);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+
+    expect(syncExecute).not.toHaveBeenCalled();
+  });
+});
