@@ -7,6 +7,7 @@ import { GetPhotoUrlUseCase } from '../../../domain/use-cases/get-photo-url.use-
 @Component({
   selector: 'app-note-photo',
   imports: [IonSpinner, IonText],
+  host: { '[class.thumb]': "variant() === 'thumb'" },
   template: `
     @if (url(); as src) {
       <img class="photo" [src]="src" alt="Foto de la nota" />
@@ -14,6 +15,8 @@ import { GetPhotoUrlUseCase } from '../../../domain/use-cases/get-photo-url.use-
       <div class="loading">
         <ion-spinner name="crescent" />
       </div>
+    } @else if (errorMessage() && variant() === 'thumb') {
+      <div class="placeholder" aria-hidden="true"></div>
     } @else if (errorMessage(); as error) {
       <ion-text color="medium">
         <p class="error-message">{{ error }}</p>
@@ -40,6 +43,26 @@ import { GetPhotoUrlUseCase } from '../../../domain/use-cases/get-photo-url.use-
     .error-message {
       margin: 0;
     }
+    :host(.thumb) {
+      padding-top: 0;
+      width: 64px;
+      height: 64px;
+      flex: none;
+    }
+    :host(.thumb) .photo,
+    :host(.thumb) .placeholder {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+    }
+    :host(.thumb) .placeholder {
+      background: var(--ion-color-step-150, #d9d9d9);
+    }
+    :host(.thumb) .loading {
+      padding: 0;
+      height: 64px;
+      align-items: center;
+    }
   `,
 })
 export class NotePhotoComponent {
@@ -47,6 +70,7 @@ export class NotePhotoComponent {
   private readonly getPhotoUrl = inject(GetPhotoUrlUseCase);
 
   readonly note = input.required<Note>();
+  readonly variant = input<'full' | 'thumb'>('full');
 
   private readonly localPath = computed(() => this.note().localPhotoPath);
   private readonly remotePath = computed(() => this.note().photoPath);

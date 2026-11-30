@@ -3,10 +3,11 @@ import { IonButton, IonSpinner, IonText } from '@ionic/angular';
 import { LocationService, toLocationErrorMessage } from '../../../device/location.service';
 import type { Note } from '../../../domain/models/note';
 import { CoordinatesPipe } from '../../pipes/coordinates.pipe';
+import { MapPreviewComponent } from '../map-preview/map-preview.component';
 
 @Component({
   selector: 'app-note-location-field',
-  imports: [CoordinatesPipe, IonButton, IonSpinner, IonText],
+  imports: [CoordinatesPipe, IonButton, IonSpinner, IonText, MapPreviewComponent],
   template: `
     <section class="location-field">
       <h2>Ubicación</h2>
@@ -16,7 +17,8 @@ import { CoordinatesPipe } from '../../pipes/coordinates.pipe';
           <ion-spinner name="crescent" />
           <span>Obteniendo ubicación…</span>
         </p>
-      } @else if (hasLocation()) {
+      } @else if (point(); as current) {
+        <app-map-preview [point]="current" [height]="160" label="Vista previa de la ubicación" />
         <p class="coordinates">{{ note() | coordinates }}</p>
       }
 
@@ -59,7 +61,9 @@ import { CoordinatesPipe } from '../../pipes/coordinates.pipe';
       color: var(--ion-color-medium);
     }
     .coordinates {
-      margin: 0;
+      margin: 8px 0 0;
+      color: var(--ion-color-medium);
+      font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
     }
     .actions {
@@ -78,9 +82,11 @@ export class NoteLocationFieldComponent {
 
   readonly busy = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  protected readonly hasLocation = computed(
-    () => this.note().latitude !== null && this.note().longitude !== null,
-  );
+  protected readonly point = computed(() => {
+    const { latitude, longitude } = this.note();
+    return latitude !== null && longitude !== null ? { latitude, longitude } : null;
+  });
+  protected readonly hasLocation = computed(() => this.point() !== null);
 
   /** Obtiene la ubicación actual del teléfono y la emite como latitud y longitud. */
   async useCurrentLocation(): Promise<void> {

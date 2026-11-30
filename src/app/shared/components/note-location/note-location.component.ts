@@ -5,14 +5,16 @@ import { mapOutline } from 'ionicons/icons';
 import { MapsLauncherService } from '../../../device/maps-launcher.service';
 import type { GeoPoint, Note } from '../../../domain/models/note';
 import { CoordinatesPipe } from '../../pipes/coordinates.pipe';
+import { MapPreviewComponent } from '../map-preview/map-preview.component';
 
 @Component({
   selector: 'app-note-location',
-  imports: [CoordinatesPipe, IonButton, IonIcon],
+  imports: [CoordinatesPipe, IonButton, IonIcon, MapPreviewComponent],
   template: `
-    @if (point()) {
+    @if (point(); as current) {
       <section class="note-location">
         <h2>Ubicación</h2>
+        <app-map-preview [point]="current" [height]="200" (pressed)="openInMaps()" />
         <p class="coordinates">{{ note() | coordinates }}</p>
         <ion-button fill="outline" (click)="openInMaps()">
           <ion-icon slot="start" name="map-outline" />
@@ -31,7 +33,9 @@ import { CoordinatesPipe } from '../../pipes/coordinates.pipe';
       font-weight: 600;
     }
     .coordinates {
-      margin: 0 0 8px;
+      margin: 8px 0;
+      color: var(--ion-color-medium);
+      font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
     }
   `,
