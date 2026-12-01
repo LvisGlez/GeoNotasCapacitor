@@ -1,5 +1,5 @@
 .login {
-  --background: var(--app-page-background);
+  background: var(--ion-background-color-step-100, #f2f2f7);
 }
 
 .hero {
@@ -46,7 +46,7 @@
   margin: -56px auto 32px;
   padding: 24px 20px;
   border-radius: 20px;
-  background: var(--app-surface);
+  background: var(--ion-background-color);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
 
   h2 {
